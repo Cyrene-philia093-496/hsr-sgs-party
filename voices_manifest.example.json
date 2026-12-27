@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "description": "开放语音槽位示例清单。本仓库不提供也不托管任何受版权保护的角色音色权重；您可按此格式为自己录制的声音或合法授权的开源 GPT-SoVITS 音色编写清单，并在主界面「模型与语音中心 -> 开放语音扩展」导入（不熟悉格式时也可直接让 AI 助手帮您生成）。",
+  "voices": {
+    "silverwolf": {
+      "prompt_text": "在此填写参考音频对应的文本",
+      "prompt_lang": "zh",
+      "files": [
+        { "filename": "model.ckpt", "url": "https://example.com/your-voice/silverwolf/model.ckpt", "size_bytes": 0, "sha256": "" },
+        { "filename": "model.pth",  "url": "https://example.com/your-voice/silverwolf/model.pth",  "size_bytes": 0, "sha256": "" },
+        { "filename": "ref.wav",    "url": "https://example.com/your-voice/silverwolf/ref.wav",    "size_bytes": 0, "sha256": "" }
+      ]
+    },
+    "sparkle":    { "prompt_text": "", "prompt_lang": "zh", "files": [] },
+    "march7th":   { "prompt_text": "", "prompt_lang": "zh", "files": [] },
+    "aventurine": { "prompt_text": "", "prompt_lang": "zh", "files": [] },
+    "firefly":    { "prompt_text": "", "prompt_lang": "zh", "files": [] },
+    "kafka":      { "prompt_text": "", "prompt_lang": "zh", "files": [] },
+    "jingyuan":   { "prompt_text": "", "prompt_lang": "zh", "files": [] }
+  }
+}

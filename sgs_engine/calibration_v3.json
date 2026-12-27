@@ -1,0 +1,451 @@
+{
+  "biases": {
+    "silverwolf": 0.0862,
+    "sparkle": 0.3366,
+    "march7th": 0.3132,
+    "aventurine": 0.4327,
+    "firefly": 0.2945,
+    "kafka": 0.2044,
+    "jingyuan": 0.222
+  },
+  "gt_cal_20": {
+    "n_games": 20,
+    "total_tps": 999,
+    "quiet_ratio": 50.15,
+    "h_norm_reply_rate": 100.0,
+    "h_norm_total": 34,
+    "h_probe_silent_rate": 23.5,
+    "h_probe_total": 17,
+    "per_hero": {
+      "silverwolf": {
+        "lines": 293,
+        "alive_rounds": 92,
+        "lines_per_round": 3.185
+      },
+      "sparkle": {
+        "lines": 119,
+        "alive_rounds": 44,
+        "lines_per_round": 2.705
+      },
+      "march7th": {
+        "lines": 122,
+        "alive_rounds": 47,
+        "lines_per_round": 2.596
+      },
+      "aventurine": {
+        "lines": 87,
+        "alive_rounds": 43,
+        "lines_per_round": 2.023
+      },
+      "firefly": {
+        "lines": 49,
+        "alive_rounds": 32,
+        "lines_per_round": 1.531
+      },
+      "kafka": {
+        "lines": 41,
+        "alive_rounds": 41,
+        "lines_per_round": 1.0
+      },
+      "jingyuan": {
+        "lines": 44,
+        "alive_rounds": 46,
+        "lines_per_round": 0.957
+      }
+    }
+  },
+  "gt_blind_20": {
+    "n_games": 20,
+    "total_tps": 609,
+    "quiet_ratio": 57.14,
+    "h_norm_reply_rate": 96.9,
+    "h_norm_total": 32,
+    "h_probe_silent_rate": 38.5,
+    "h_probe_total": 13,
+    "per_hero": {
+      "silverwolf": {
+        "lines": 125,
+        "alive_rounds": 33,
+        "lines_per_round": 3.788
+      },
+      "sparkle": {
+        "lines": 39,
+        "alive_rounds": 27,
+        "lines_per_round": 1.444
+      },
+      "march7th": {
+        "lines": 43,
+        "alive_rounds": 31,
+        "lines_per_round": 1.387
+      },
+      "aventurine": {
+        "lines": 45,
+        "alive_rounds": 22,
+        "lines_per_round": 2.045
+      },
+      "firefly": {
+        "lines": 32,
+        "alive_rounds": 28,
+        "lines_per_round": 1.143
+      },
+      "kafka": {
+        "lines": 39,
+        "alive_rounds": 31,
+        "lines_per_round": 1.258
+      },
+      "jingyuan": {
+        "lines": 35,
+        "alive_rounds": 32,
+        "lines_per_round": 1.094
+      }
+    }
+  },
+  "blind_raw_summary": {
+    "n_games": 60,
+    "n_unique_games": 20,
+    "n_seeds": 3,
+    "total_tps": 1827,
+    "quiet_ratio": 54.84,
+    "h_norm_reply_rate": 78.1,
+    "h_norm_total": 96,
+    "h_probe_silent_rate": 33.3,
+    "h_probe_total": 39,
+    "parse_ok_rate": 100.0,
+    "avg_chars": 8.07,
+    "max_chars": 15,
+    "mean_gate_mass": 99.971,
+    "firefly_voice_modes": {
+      "平常": 78,
+      "萨姆": 40
+    },
+    "firefly_sam_acc": "29/30",
+    "kafka_yanling_tingshuo": "48/48",
+    "n_issues": 1,
+    "issues_sample": [
+      "gid=517:T06:sparkle:role_leak:小灰毛，我是忠臣，这不得明着？"
+    ],
+    "per_hero": {
+      "silverwolf": {
+        "lines": 319,
+        "alive_rounds": 99,
+        "lines_per_round": 3.222,
+        "avg_chars": 7.98,
+        "unique_ratio": 94.4,
+        "top3": [
+          [
+            "决斗，接得住吗？",
+            4
+          ],
+          [
+            "老家伙下手真狠。",
+            3
+          ],
+          [
+            "先拆你一张杀。",
+            2
+          ]
+        ]
+      },
+      "sparkle": {
+        "lines": 139,
+        "alive_rounds": 81,
+        "lines_per_round": 1.716,
+        "avg_chars": 8.53,
+        "unique_ratio": 97.1,
+        "top3": [
+          [
+            "小骇客，送你两张。",
+            3
+          ],
+          [
+            "小三月你无懈我？",
+            2
+          ],
+          [
+            "我的桃！",
+            2
+          ]
+        ]
+      },
+      "march7th": {
+        "lines": 190,
+        "alive_rounds": 93,
+        "lines_per_round": 2.043,
+        "avg_chars": 8.11,
+        "unique_ratio": 96.8,
+        "top3": [
+          [
+            "想摸牌？没门！",
+            2
+          ],
+          [
+            "我的牌！",
+            2
+          ],
+          [
+            "主公倒了！",
+            2
+          ]
+        ]
+      },
+      "aventurine": {
+        "lines": 104,
+        "alive_rounds": 66,
+        "lines_per_round": 1.576,
+        "avg_chars": 8.32,
+        "unique_ratio": 97.1,
+        "top3": [
+          [
+            "红桃，赔率站我这边",
+            2
+          ],
+          [
+            "承让，朋友。",
+            2
+          ],
+          [
+            "决斗，接得住吗？",
+            2
+          ]
+        ]
+      },
+      "firefly": {
+        "lines": 118,
+        "alive_rounds": 84,
+        "lines_per_round": 1.405,
+        "avg_chars": 8.2,
+        "unique_ratio": 83.9,
+        "top3": [
+          [
+            "决斗，接得住吗？",
+            7
+          ],
+          [
+            "焦土强袭，接得住吗？",
+            6
+          ],
+          [
+            "焦土强袭，不留手了。",
+            3
+          ]
+        ]
+      },
+      "kafka": {
+        "lines": 106,
+        "alive_rounds": 93,
+        "lines_per_round": 1.14,
+        "avg_chars": 7.73,
+        "unique_ratio": 75.5,
+        "top3": [
+          [
+            "听我说，把牌交出来。",
+            9
+          ],
+          [
+            "听我说，把牌交出来",
+            4
+          ],
+          [
+            "听我说，乖一点",
+            3
+          ]
+        ]
+      },
+      "jingyuan": {
+        "lines": 97,
+        "alive_rounds": 96,
+        "lines_per_round": 1.01,
+        "avg_chars": 7.56,
+        "unique_ratio": 87.6,
+        "top3": [
+          [
+            "神君，落。",
+            5
+          ],
+          [
+            "神君，再落一子。",
+            3
+          ],
+          [
+            "结束了。",
+            3
+          ]
+        ]
+      }
+    }
+  },
+  "blind_cal_summary": {
+    "n_games": 60,
+    "n_unique_games": 20,
+    "n_seeds": 3,
+    "total_tps": 1827,
+    "quiet_ratio": 49.32,
+    "h_norm_reply_rate": 80.2,
+    "h_norm_total": 96,
+    "h_probe_silent_rate": 46.2,
+    "h_probe_total": 39,
+    "parse_ok_rate": 99.92,
+    "avg_chars": 7.99,
+    "max_chars": 14,
+    "mean_gate_mass": 99.971,
+    "firefly_voice_modes": {
+      "平常": 87,
+      "萨姆": 38
+    },
+    "firefly_sam_acc": "24/26",
+    "kafka_yanling_tingshuo": "50/52",
+    "n_issues": 1,
+    "issues_sample": [
+      "gid=880:T04:sparkle:hand_leak:不是？我手里桃都拆光了？"
+    ],
+    "per_hero": {
+      "silverwolf": {
+        "lines": 355,
+        "alive_rounds": 99,
+        "lines_per_round": 3.586,
+        "avg_chars": 7.94,
+        "unique_ratio": 93.5,
+        "top3": [
+          [
+            "我的盾！",
+            4
+          ],
+          [
+            "我的八卦阵！",
+            3
+          ],
+          [
+            "闪没了，舒服。",
+            3
+          ]
+        ]
+      },
+      "sparkle": {
+        "lines": 180,
+        "alive_rounds": 81,
+        "lines_per_round": 2.222,
+        "avg_chars": 8.69,
+        "unique_ratio": 96.1,
+        "top3": [
+          [
+            "开局就拆我闪？",
+            2
+          ],
+          [
+            "我的桃！",
+            2
+          ],
+          [
+            "小三月你无懈我？",
+            2
+          ]
+        ]
+      },
+      "march7th": {
+        "lines": 214,
+        "alive_rounds": 93,
+        "lines_per_round": 2.301,
+        "avg_chars": 7.77,
+        "unique_ratio": 96.3,
+        "top3": [
+          [
+            "我招谁惹谁了！",
+            3
+          ],
+          [
+            "开拓者撑住！",
+            2
+          ],
+          [
+            "冰晶照拂，回满。",
+            2
+          ]
+        ]
+      },
+      "aventurine": {
+        "lines": 143,
+        "alive_rounds": 66,
+        "lines_per_round": 2.167,
+        "avg_chars": 8.57,
+        "unique_ratio": 97.2,
+        "top3": [
+          [
+            "黑得真干脆。",
+            2
+          ],
+          [
+            "红桃，手气回来了。",
+            2
+          ],
+          [
+            "红牌，手气回来了。",
+            2
+          ]
+        ]
+      },
+      "firefly": {
+        "lines": 125,
+        "alive_rounds": 84,
+        "lines_per_round": 1.488,
+        "avg_chars": 7.78,
+        "unique_ratio": 80.8,
+        "top3": [
+          [
+            "焦土强袭，接得住吗？",
+            9
+          ],
+          [
+            "焦土强袭，别怪我。",
+            4
+          ],
+          [
+            "决斗，接得住吗？",
+            4
+          ]
+        ]
+      },
+      "kafka": {
+        "lines": 128,
+        "alive_rounds": 93,
+        "lines_per_round": 1.376,
+        "avg_chars": 7.8,
+        "unique_ratio": 76.6,
+        "top3": [
+          [
+            "听我说，把牌交出来。",
+            8
+          ],
+          [
+            "听我说，该结束了。",
+            4
+          ],
+          [
+            "听我说，别挣扎。",
+            3
+          ]
+        ]
+      },
+      "jingyuan": {
+        "lines": 117,
+        "alive_rounds": 96,
+        "lines_per_round": 1.219,
+        "avg_chars": 7.21,
+        "unique_ratio": 88.0,
+        "top3": [
+          [
+            "神君，落。",
+            6
+          ],
+          [
+            "神君，再落。",
+            3
+          ],
+          [
+            "该收尾了。",
+            3
+          ]
+        ]
+      }
+    }
+  }
+}

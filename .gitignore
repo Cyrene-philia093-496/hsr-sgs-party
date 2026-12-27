@@ -1,0 +1,31 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+gsv_venv/
+
+# Local LLM & TTS weights / binaries (downloaded on demand via Model Hub, never committed to Git)
+models/
+voices/
+*.gguf
+*.gguf.part
+*.ckpt
+*.pth
+*.safetensors
+*.wav
+*.mp3
+*.flac
+*.ogg
+*.bin
+llama-server
+llama-server.exe
+
+# User runtime data, caches, logs & secrets
+user_data/
+tts_cache/
+runs/
+*.log
+.env
+.env.*

@@ -1,0 +1,119 @@
+{
+  "schema_version": 1,
+  "project": "HSR-x-SGS",
+  "base_model_license": "Apache-2.0 (Qwen3.5-2B base + self-trained game decision & speech LoRAs)",
+  "notes": "全部 11 个 GGUF 权重均托管于 ModelScope 与 Hugging Face（含精确字节大小与 SHA-256 校验值），主界面支持自动双源回退与 HTTP 断点续传。",
+  "mirrors": {
+    "modelscope": {
+      "label": "魔搭 ModelScope（国内优先）",
+      "repo": "philia093496/hsr-sgs-llm-gguf",
+      "url_template": "https://modelscope.cn/api/v1/models/{repo}/repo?Revision=master&FilePath={path}"
+    },
+    "hf_mirror": {
+      "label": "HF-Mirror（国内备用）",
+      "repo": "Cyrene-philia093496/hsr-sgs-llm-gguf",
+      "url_template": "https://hf-mirror.com/{repo}/resolve/main/{path}"
+    },
+    "huggingface": {
+      "label": "Hugging Face（海外直连）",
+      "repo": "Cyrene-philia093496/hsr-sgs-llm-gguf",
+      "url_template": "https://huggingface.co/{repo}/resolve/main/{path}"
+    }
+  },
+  "quant_tiers": {
+    "Q8_0": {
+      "id": "Q8_0",
+      "title": "推荐版 Q8_0（台词与策略零损）",
+      "vram_hint": "建议 ≥ 6 GB 显存（实测总占约 4.3 GB）",
+      "min_vram_mb": 6000,
+      "file": {
+        "path": "ib_s258_Q8_0.gguf",
+        "local_rel": "gguf/ib_s258_Q8_0.gguf",
+        "size_bytes": 2012009120,
+        "sha256": "f26b75aa414c233d0aca1ed89f3f447fdf9981e93b90d38d9c2a545e3413efd2"
+      }
+    },
+    "Q6_K": {
+      "id": "Q6_K",
+      "title": "平衡版 Q6_K（省显存高还原）",
+      "vram_hint": "建议 6–8 GB 显存",
+      "min_vram_mb": 4800,
+      "file": {
+        "path": "ib_s258_Q6_K.gguf",
+        "local_rel": "gguf/ib_s258_Q6_K.gguf",
+        "size_bytes": 1556387488,
+        "sha256": "b516aaddb9a11b8c708d565fec2706c4832e8b471c7676e8dddf87422a97f0ff"
+      }
+    },
+    "Q4_K_M": {
+      "id": "Q4_K_M",
+      "title": "轻量版 Q4_K_M（低显存 / 核显 / CPU 友好）",
+      "vram_hint": "适配 4–6 GB 显存、AMD Vulkan 或纯 CPU",
+      "min_vram_mb": 0,
+      "file": {
+        "path": "ib_s258_Q4_K_M.gguf",
+        "local_rel": "gguf/ib_s258_Q4_K_M.gguf",
+        "size_bytes": 1285206688,
+        "sha256": "0a55e1454bfc6be3ad7dc837ff446ace8192fc7a6811d4b471f6564597a463b5"
+      }
+    }
+  },
+  "loras": [
+    {
+      "id": "decision_5p_patch_v2",
+      "path": "loras/decision_5p_patch_v2.gguf",
+      "local_rel": "gguf/loras/decision_5p_patch_v2.gguf",
+      "size_bytes": 21837376,
+      "sha256": "2bec1cf4a113e7a36a51305a9b4c1d1764a903915b046cc97cc14952d73794c4"
+    },
+    {
+      "id": "speech_silverwolf",
+      "path": "loras/speech_silverwolf.gguf",
+      "local_rel": "gguf/loras/speech_silverwolf.gguf",
+      "size_bytes": 21837344,
+      "sha256": "5d66e6dbe8bae038746383d2f41d5f5ccd9af2a9fffc80d72d756fea5f309147"
+    },
+    {
+      "id": "speech_sparkle",
+      "path": "loras/speech_sparkle.gguf",
+      "local_rel": "gguf/loras/speech_sparkle.gguf",
+      "size_bytes": 21837344,
+      "sha256": "a17f76b33fac6db46fa68adb9ad6e495af01757803aeab22aaf1e5c47285f82b"
+    },
+    {
+      "id": "speech_march7th",
+      "path": "loras/speech_march7th.gguf",
+      "local_rel": "gguf/loras/speech_march7th.gguf",
+      "size_bytes": 21837344,
+      "sha256": "0a51e41b0a6a419ae2506ebdd345b5cd54051eda667a96d450437c10f62669dd"
+    },
+    {
+      "id": "speech_aventurine",
+      "path": "loras/speech_aventurine.gguf",
+      "local_rel": "gguf/loras/speech_aventurine.gguf",
+      "size_bytes": 21837344,
+      "sha256": "c10d06c7b5c97648b2c1b71f3e9286605fafa0d23ec04339ec0b9c67ebd22a73"
+    },
+    {
+      "id": "speech_firefly",
+      "path": "loras/speech_firefly.gguf",
+      "local_rel": "gguf/loras/speech_firefly.gguf",
+      "size_bytes": 21837344,
+      "sha256": "30227e04e35b256a8f1880789911c8ac8e02c47d2e04e9706e5b28e0fae3e9cf"
+    },
+    {
+      "id": "speech_kafka",
+      "path": "loras/speech_kafka.gguf",
+      "local_rel": "gguf/loras/speech_kafka.gguf",
+      "size_bytes": 21837344,
+      "sha256": "a2894eca3cdfc5cb6d8821bee2744f4e72ed36add54a07361b0afa532b00f094"
+    },
+    {
+      "id": "speech_jingyuan",
+      "path": "loras/speech_jingyuan.gguf",
+      "local_rel": "gguf/loras/speech_jingyuan.gguf",
+      "size_bytes": 21837344,
+      "sha256": "73dcf9be82e8713babf77b89b84615d5f7dd56bd1c16ccecfb943467140b410b"
+    }
+  ]
+}

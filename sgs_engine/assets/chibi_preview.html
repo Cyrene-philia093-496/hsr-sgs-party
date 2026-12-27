@@ -1,0 +1,2642 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>🎭 星穹立绘台 · 全 10 人设第 2 档动态立绘 &amp; 实时口型演播室</title>
+<style>
+  :root {
+    --bg1: #d4d3fb;
+    --bg2: #c6c4f6;
+    --ink: #272252;
+    --muted: #615c94;
+    --accent: #5e58dc;
+    --accent-hi: #7c74f5;
+    --accent-soft: #eef0ff;
+    --border: rgba(128, 126, 214, 0.38);
+    --glass: rgba(255, 255, 255, 0.90);
+    --glass-strong: rgba(255, 255, 255, 0.96);
+    --shadow-lg: 0 14px 36px rgba(48, 42, 120, 0.12);
+    --shadow-sm: 0 4px 14px rgba(64, 56, 156, 0.10);
+    --portrait-top: #b8bcf8;
+    --portrait-bot: #9096ea;
+    --emerald: #0f9d6b;
+    --rose: #e11d74;
+    --danger: #ef4444;
+    --amber: #d97706;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    color: var(--ink);
+    background-color: var(--bg1);
+    background-image:
+      radial-gradient(ellipse at 14% 8%, rgba(255, 255, 255, 0.44) 0%, transparent 46%),
+      radial-gradient(ellipse at 86% 16%, rgba(214, 216, 255, 0.52) 0%, transparent 48%),
+      linear-gradient(45deg, rgba(255, 255, 255, 0.22) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.22) 75%),
+      linear-gradient(45deg, rgba(255, 255, 255, 0.22) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.22) 75%);
+    background-size: 100% 100%, 100% 100%, 96px 96px, 96px 96px;
+    background-position: 0 0, 0 0, 0 0, 48px 48px;
+    padding: 20px 22px 54px;
+    line-height: 1.5;
+  }
+
+  .shell {
+    max-width: 1340px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+
+  /* ==================== UNIFIED TOPBAR ==================== */
+  .topbar {
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 15px 22px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .title-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .topbar h1 {
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: 0.3px;
+    color: var(--ink);
+  }
+
+  .title-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  .status-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    border: 1px solid rgba(94, 88, 220, 0.26);
+    background: #eef0ff;
+    color: var(--accent);
+    user-select: none;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+  .status-pill .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+  .status-pill.ready {
+    background: #e6f9f0;
+    color: #0f7a50;
+    border-color: rgba(15, 122, 80, 0.28);
+  }
+  .status-pill.ready .dot {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
+    animation: pulseDot 2.2s ease-out infinite;
+  }
+
+  @keyframes pulseDot {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+    70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  }
+
+  .top-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 800;
+    text-decoration: none;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.92);
+    border: 1.5px solid var(--border);
+    transition: all 0.16s ease;
+  }
+  .nav-pill:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(94, 88, 220, 0.16);
+  }
+  .nav-pill.back-btn {
+    background: linear-gradient(135deg, #645ee6 0%, #5049ce 100%);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(94, 88, 220, 0.28);
+  }
+  .nav-pill.back-btn:hover {
+    color: #fff;
+    filter: brightness(1.06);
+    box-shadow: 0 6px 18px rgba(94, 88, 220, 0.36);
+  }
+
+  /* ==================== GLASS PANEL SHELL ==================== */
+  .glass-panel {
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1.5px solid var(--border);
+    border-radius: 22px;
+    padding: 18px 20px 20px;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+  }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 15.5px;
+    font-weight: 900;
+    color: #2c2564;
+  }
+
+  .section-bar {
+    width: 5px;
+    height: 18px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, #837df7 0%, #5e58dc 100%);
+  }
+  .section-bar.pink { background: linear-gradient(180deg, #f472b6 0%, #db2777 100%); }
+
+  .section-meta {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--accent-soft);
+    border: 1px solid rgba(94, 88, 220, 0.18);
+    padding: 4px 11px;
+    border-radius: 999px;
+  }
+
+  /* ==================== TOP 2-COLUMN SEAT SIMULATOR & 4-FRAME STUDIO ==================== */
+  .studio-grid {
+    display: grid;
+    grid-template-columns: 344px minmax(0, 1fr);
+    gap: 18px;
+    align-items: stretch;
+  }
+
+  @media (max-width: 960px) {
+    .studio-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  /* Left: Mini HSR Tabletop Arena + Controls */
+  .sim-left {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .mini-arena {
+    position: relative;
+    border-radius: 18px;
+    padding: 84px 16px 14px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 1.5px solid rgba(128, 126, 214, 0.45);
+    background-color: #c8caf8;
+    background-image:
+      radial-gradient(circle at 50% 44%, rgba(255, 255, 255, 0.62) 0%, transparent 58%),
+      linear-gradient(45deg, rgba(255, 255, 255, 0.24) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.24) 75%),
+      linear-gradient(45deg, rgba(255, 255, 255, 0.24) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.24) 75%);
+    background-size: 100% 100%, 40px 40px, 40px 40px;
+    background-position: 0 0, 0 0, 20px 20px;
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 8px 22px rgba(64, 58, 152, 0.14);
+    transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+    flex: 1;
+  }
+
+  .mini-arena.boss-theme {
+    border-color: rgba(217, 70, 239, 0.62);
+    background-color: #1a0c38;
+    background-image:
+      radial-gradient(circle at 50% 42%, rgba(217, 70, 239, 0.30) 0%, transparent 56%),
+      radial-gradient(circle at 82% 16%, rgba(34, 211, 238, 0.22) 0%, transparent 40%),
+      linear-gradient(rgba(192, 132, 252, 0.14) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(192, 132, 252, 0.14) 1px, transparent 1px);
+    background-size: 100% 100%, 100% 100%, 26px 26px, 26px 26px;
+    background-position: 0 0, 0 0, 0 0, 0 0;
+    box-shadow: inset 0 1px 0 rgba(245, 208, 254, 0.25), 0 10px 28px rgba(107, 33, 168, 0.32);
+  }
+
+  .arena-ring-deco {
+    position: absolute;
+    width: 244px;
+    height: 244px;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -44%);
+    border-radius: 50%;
+    border: 1.5px dashed rgba(94, 88, 220, 0.24);
+    pointer-events: none;
+    animation: slowOrbit 30s linear infinite;
+  }
+  .mini-arena.boss-theme .arena-ring-deco {
+    border-color: rgba(232, 121, 249, 0.36);
+  }
+  .arena-ring-deco::after {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    margin-left: -3.5px;
+    background: #7c74f5;
+    transform: rotate(45deg);
+    box-shadow: 0 0 8px rgba(124, 116, 245, 0.65);
+  }
+  .mini-arena.boss-theme .arena-ring-deco::after {
+    background: #22d3ee;
+    box-shadow: 0 0 10px rgba(34, 211, 238, 0.9);
+  }
+
+  @keyframes slowOrbit {
+    from { transform: translate(-50%, -44%) rotate(0deg); }
+    to { transform: translate(-50%, -44%) rotate(360deg); }
+  }
+
+  .arena-corner-tag {
+    position: absolute;
+    top: 10px;
+    left: 12px;
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.82);
+    color: #4a4494;
+    border: 1px solid rgba(128, 126, 214, 0.32);
+    pointer-events: none;
+    z-index: 4;
+  }
+  .mini-arena.boss-theme .arena-corner-tag {
+    background: rgba(45, 16, 84, 0.86);
+    color: #f0abfc;
+    border-color: rgba(232, 121, 249, 0.44);
+  }
+
+  /* Faithful HSR Polaroid Seat Card */
+  .sim-seat {
+    position: relative;
+    width: 214px;
+    background: #f8f9ff;
+    border-radius: 11px;
+    padding: 5px 6px 6px;
+    box-shadow: 0 12px 28px rgba(38, 32, 102, 0.22), 0 0 0 1.5px rgba(255, 255, 255, 0.9);
+    z-index: 6;
+    transition: box-shadow 0.22s ease, transform 0.2s ease, background 0.25s ease;
+  }
+
+  .sim-seat.boss-glow {
+    background: #f6ecff;
+    box-shadow: 0 0 0 2.5px #d946ef, 0 0 24px rgba(192, 38, 211, 0.44), 0 12px 26px rgba(38, 20, 88, 0.28);
+  }
+
+  .sim-seat.sam-mode {
+    background: #f2fbf7;
+    box-shadow: 0 0 0 2px #10b981, 0 0 20px rgba(16, 185, 129, 0.28), 0 12px 26px rgba(16, 68, 56, 0.22);
+  }
+
+  .sim-seat.speaking {
+    box-shadow: 0 0 0 2.5px #f472b6, 0 0 24px rgba(236, 72, 153, 0.42), 0 12px 26px rgba(48, 38, 118, 0.22);
+  }
+
+  .sim-seat.dying-sos {
+    box-shadow: 0 0 0 3px #f43f5e, 0 0 30px rgba(244, 63, 94, 0.72) !important;
+    animation: sosHaloPulse 0.85s ease-in-out infinite;
+  }
+
+  @keyframes sosHaloPulse {
+    0%, 100% { box-shadow: 0 0 0 2.5px #f43f5e, 0 0 16px rgba(244, 63, 94, 0.50); }
+    50% { box-shadow: 0 0 0 4.5px #fb7185, 0 0 34px rgba(244, 63, 94, 0.88); }
+  }
+
+  .sim-seat.hit-flash {
+    box-shadow: 0 0 0 2.5px #ef4444, 0 0 24px rgba(239, 68, 68, 0.52) !important;
+    animation: seatHitShake 0.46s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  }
+
+  @keyframes seatHitShake {
+    10%, 90% { transform: translateX(-4px); }
+    20%, 80% { transform: translateX(5px); }
+    30%, 50%, 70% { transform: translateX(-6px); }
+    40%, 60% { transform: translateX(6px); }
+  }
+
+  /* Protruding Top-Left Nameplate Tab */
+  .seat-name-tab {
+    position: absolute;
+    top: -18px;
+    left: 7px;
+    z-index: 12;
+    background: #f8f9ff;
+    color: var(--ink);
+    border-radius: 7px 7px 0 0;
+    padding: 2px 10px 2px;
+    font-size: 12px;
+    font-weight: 900;
+    line-height: 1.3;
+    box-shadow: 0 -2px 8px rgba(56, 60, 138, 0.10);
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    white-space: nowrap;
+  }
+  .sim-seat.boss-glow .seat-name-tab {
+    background: #f6ecff;
+    color: #581c87;
+  }
+  .seat-name-tab .snum {
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--accent);
+  }
+
+  /* Protruding Top-Right Circular Role Badge */
+  .role-circle {
+    position: absolute;
+    top: -13px;
+    right: -11px;
+    z-index: 18;
+    min-width: 28px;
+    height: 28px;
+    padding: 0 4px;
+    border-radius: 999px;
+    background: #eff0fc;
+    color: #4a4c92;
+    border: 2.2px solid #ffffff;
+    box-shadow: 0 3px 9px rgba(42, 44, 102, 0.28);
+    font-size: 12px;
+    font-weight: 900;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.14s ease, filter 0.14s ease;
+  }
+  .role-circle:hover { transform: scale(1.12); filter: brightness(1.06); }
+  .role-circle.lord { background: linear-gradient(135deg, #f59e0b, #d97706); color: #fff; }
+  .role-circle.rebel { background: linear-gradient(135deg, #f43f5e, #e11d48); color: #fff; }
+  .role-circle.loyal { background: linear-gradient(135deg, #3b82f6, #2563eb); color: #fff; }
+  .role-circle.renegade { background: linear-gradient(135deg, #a855f7, #7e22ce); color: #fff; }
+  .role-circle.boss {
+    background: linear-gradient(135deg, #c026d3, #e11d48);
+    color: #fff;
+    font-size: 9.5px;
+    letter-spacing: 0.3px;
+    padding: 0 6px;
+  }
+
+  /* Floating Speech Bubble Above Seat */
+  .sim-bubble {
+    position: absolute;
+    top: -22px;
+    left: 50%;
+    transform: translate(-50%, -100%) scale(0.94);
+    width: max-content;
+    max-width: 282px;
+    background: rgba(255, 255, 255, 0.97);
+    border: 1.5px solid #a5b4fc;
+    border-radius: 13px;
+    padding: 6px 11px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.4;
+    box-shadow: 0 8px 20px rgba(42, 36, 118, 0.20), 0 0 18px rgba(124, 116, 245, 0.25);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease, transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 30;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sim-bubble::after {
+    content: "";
+    position: absolute;
+    bottom: -6px;
+    left: 50%;
+    width: 10px;
+    height: 10px;
+    margin-left: -5px;
+    background: rgba(255, 255, 255, 0.97);
+    border-right: 1.5px solid #a5b4fc;
+    border-bottom: 1.5px solid #a5b4fc;
+    transform: rotate(45deg);
+  }
+  .sim-seat.speaking .sim-bubble {
+    opacity: 1;
+    transform: translate(-50%, -100%) scale(1);
+    border-color: #f472b6;
+    box-shadow: 0 8px 22px rgba(42, 36, 118, 0.22), 0 0 22px rgba(244, 114, 182, 0.38);
+  }
+  .sim-seat.speaking .sim-bubble::after {
+    border-color: #f472b6;
+  }
+
+  .wave-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2px;
+    height: 12px;
+    flex-shrink: 0;
+  }
+  .wave-bars span {
+    width: 2.5px;
+    height: 4px;
+    border-radius: 99px;
+    background: #ec4899;
+  }
+  .sim-seat.speaking .wave-bars span {
+    animation: miniEq 0.48s ease-in-out infinite alternate;
+  }
+  .sim-seat.speaking .wave-bars span:nth-child(2) { animation-delay: 0.14s; }
+  .sim-seat.speaking .wave-bars span:nth-child(3) { animation-delay: 0.26s; }
+
+  @keyframes miniEq {
+    from { height: 3px; }
+    to { height: 12px; }
+  }
+
+  /* Portrait Box inside Seat Card */
+  .sim-visual-box {
+    position: relative;
+    height: 158px;
+    border-radius: 8px;
+    background: linear-gradient(180deg, var(--portrait-top) 0%, var(--portrait-bot) 100%);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: visible;
+    margin-bottom: 6px;
+    transition: background 0.3s ease;
+  }
+  .sim-seat.boss-glow .sim-visual-box {
+    background: linear-gradient(180deg, #3b0764 0%, #701a75 100%);
+  }
+  .sim-seat.sam-mode .sim-visual-box {
+    background: linear-gradient(180deg, #115e59 0%, #0f766e 56%, #d97706 125%);
+  }
+
+  .sim-chibi-img {
+    width: 150px;
+    height: 150px;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+    transform-origin: 50% 94%;
+    animation: chibiBreathe 2.7s ease-in-out infinite;
+    filter: drop-shadow(0 5px 10px rgba(30, 24, 86, 0.32));
+    will-change: transform;
+  }
+  .sim-seat.speaking .sim-chibi-img { animation: none; }
+  .sim-chibi-img.joy-hop {
+    animation: chibiJoyHop 0.72s cubic-bezier(0.28, 0.84, 0.42, 1) !important;
+  }
+
+  .sim-frame-chip {
+    position: absolute;
+    left: 6px;
+    bottom: 6px;
+    padding: 1px 6px;
+    border-radius: 5px;
+    font-size: 9.5px;
+    font-weight: 800;
+    letter-spacing: 0.3px;
+    background: rgba(31, 27, 74, 0.78);
+    color: #e0e7ff;
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+  }
+
+  /* Floating Damage / Heal Text Layer */
+  .float-layer {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    overflow: visible;
+    z-index: 26;
+  }
+  .float-pop {
+    position: absolute;
+    top: 16px;
+    right: 12px;
+    font-size: 24px;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    pointer-events: none;
+    animation: floatPop 0.78s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  }
+  .float-pop.dmg {
+    color: #ef4444;
+    text-shadow: 0 2px 0 #fff, 0 0 10px rgba(239, 68, 68, 0.65);
+  }
+  .float-pop.heal {
+    color: #10b981;
+    text-shadow: 0 2px 0 #fff, 0 0 10px rgba(16, 185, 129, 0.65);
+  }
+
+  @keyframes floatPop {
+    0% { opacity: 0; transform: translateY(6px) scale(0.72); }
+    24% { opacity: 1; transform: translateY(-10px) scale(1.22); }
+    100% { opacity: 0; transform: translateY(-38px) scale(0.96); }
+  }
+
+  /* Clickable Vector Strawberry Cake-Roll HP Bar */
+  .hp-cake-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    background: #e5e7fb;
+    border-radius: 7px;
+    padding: 4px 8px;
+  }
+  .sim-seat.boss-glow .hp-cake-row {
+    background: #efe2ff;
+  }
+  .hp-cakes-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .hp-cake-btn {
+    border: none;
+    background: transparent;
+    padding: 0;
+    width: 23px;
+    height: 23px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    border-radius: 6px;
+    filter: drop-shadow(0 1px 2px rgba(176, 52, 92, 0.24));
+    transition: transform 0.16s ease, opacity 0.18s ease, background 0.16s ease;
+  }
+  .hp-cake-btn:hover {
+    transform: scale(1.18);
+    background: rgba(255, 255, 255, 0.65);
+  }
+  .hp-cake-btn svg {
+    width: 21px;
+    height: 21px;
+    display: block;
+    pointer-events: none;
+  }
+  .hp-cake-btn.low {
+    animation: hpBlink 0.9s ease-in-out infinite;
+  }
+  .hp-cake-btn.empty {
+    opacity: 0.42;
+    filter: grayscale(0.88);
+  }
+  .hp-num-label {
+    font-size: 11px;
+    font-weight: 900;
+    color: #4f4896;
+    letter-spacing: 0.2px;
+    user-select: none;
+  }
+
+  @keyframes hpBlink {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.16); }
+  }
+
+  .dying-sos-pill {
+    position: absolute;
+    bottom: -11px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 28;
+    padding: 1px 9px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #e11d48, #f43f5e);
+    color: #fff;
+    font-size: 10px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(225, 29, 72, 0.52);
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s ease;
+  }
+  .sim-seat.dying-sos .dying-sos-pill {
+    opacity: 1;
+  }
+
+  /* Live RMS Meter Strip inside Mini Arena */
+  .sim-rms-strip {
+    margin-top: 14px;
+    width: 100%;
+    max-width: 248px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    z-index: 5;
+  }
+  .sim-rms-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 10.5px;
+    font-weight: 800;
+    color: #3f3882;
+  }
+  .mini-arena.boss-theme .sim-rms-meta {
+    color: #e9d5ff;
+  }
+  .sim-rms-track {
+    width: 100%;
+    height: 6px;
+    border-radius: 99px;
+    background: rgba(58, 52, 134, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    overflow: hidden;
+  }
+  .mini-arena.boss-theme .sim-rms-track {
+    background: rgba(255, 255, 255, 0.14);
+    border-color: rgba(232, 121, 249, 0.28);
+  }
+  .sim-rms-fill {
+    width: 0%;
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #6366f1 0%, #ec4899 65%, #f59e0b 100%);
+    transition: width 0.05s linear;
+  }
+  .mini-arena.boss-theme .sim-rms-fill {
+    background: linear-gradient(90deg, #22d3ee 0%, #e879f9 100%);
+  }
+
+  /* Compact 2x2 Simulator Controls */
+  .sim-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .ctrl-btn {
+    border: 1.5px solid var(--border);
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--ink);
+    border-radius: 12px;
+    padding: 8px 10px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    white-space: nowrap;
+    transition: all 0.15s ease;
+  }
+  .ctrl-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(94, 88, 220, 0.14);
+  }
+  .ctrl-btn.active-boss {
+    background: linear-gradient(135deg, #9333ea 0%, #6d28d9 100%);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(147, 51, 234, 0.34);
+  }
+  .ctrl-btn.active-sos {
+    background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(225, 29, 72, 0.36);
+  }
+  .ctrl-btn.primary-speak {
+    background: linear-gradient(135deg, #6b64ee 0%, #534cd2 100%);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(94, 88, 220, 0.30);
+  }
+  .ctrl-btn.primary-speak:hover {
+    color: #fff;
+    filter: brightness(1.06);
+  }
+  .ctrl-btn.primary-speak.is-live {
+    background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+    box-shadow: 0 4px 14px rgba(219, 39, 119, 0.36);
+  }
+  .ctrl-btn.hit-btn {
+    border-color: rgba(239, 68, 68, 0.38);
+    color: #be123c;
+    background: #fff5f7;
+  }
+  .ctrl-btn.hit-btn:hover {
+    background: #ffe4e8;
+    border-color: #ef4444;
+    color: #9f1239;
+  }
+
+  /* Right Column: Persona Header + 4-Frame Breakdown + Cast Action Strip */
+  .sim-right {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .persona-header-card {
+    background: rgba(245, 246, 255, 0.88);
+    border: 1.5px solid rgba(128, 126, 214, 0.28);
+    border-radius: 16px;
+    padding: 14px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+  }
+
+  .persona-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .persona-name-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .persona-big-name {
+    font-size: 20px;
+    font-weight: 900;
+    color: var(--ink);
+    letter-spacing: 0.3px;
+  }
+
+  .pill-tag {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #ebe9ff;
+    color: #5548c8;
+    border: 1px solid rgba(94, 88, 220, 0.20);
+  }
+
+  .pill-skill {
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: #ffffff;
+    color: #464086;
+    border: 1px solid rgba(128, 126, 214, 0.32);
+  }
+
+  .pill-tts-engine {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 10px;
+    border-radius: 999px;
+    background: #e6f9f0;
+    color: #0f7a50;
+    border: 1px solid rgba(15, 122, 80, 0.24);
+  }
+  .pill-tts-engine.demo {
+    background: #eef2ff;
+    color: #4338ca;
+    border-color: rgba(67, 56, 202, 0.24);
+  }
+
+  .persona-quote-bar {
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid rgba(128, 126, 214, 0.24);
+    border-left: 3.5px solid var(--accent);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #36306e;
+  }
+
+  /* 4-Frame Sprite Sheet Breakdown */
+  .frames-section {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    flex: 1;
+    justify-content: center;
+  }
+
+  .frames-subhead {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .frames-subhead-title {
+    font-size: 13px;
+    font-weight: 900;
+    color: #342d73;
+  }
+
+  .frames-subhead-hint {
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+
+  .frames-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 11px;
+  }
+
+  @media (max-width: 640px) {
+    .frames-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .frame-card {
+    position: relative;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1.5px solid rgba(128, 126, 214, 0.34);
+    border-radius: 15px;
+    padding: 10px 8px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 7px;
+    cursor: pointer;
+    transition: transform 0.16s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+    text-align: center;
+    font-family: inherit;
+    color: var(--ink);
+  }
+  .frame-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+    box-shadow: 0 8px 18px rgba(72, 64, 168, 0.14);
+  }
+  .frame-card.is-live-frame {
+    border-color: rgba(94, 88, 220, 0.65);
+    background: #f6f7ff;
+    box-shadow: 0 0 0 2px rgba(94, 88, 220, 0.16);
+  }
+  .frame-card.is-locked-preview {
+    border-color: var(--accent);
+    background: #eef0ff;
+    box-shadow: 0 0 0 3px rgba(94, 88, 220, 0.24), 0 8px 20px rgba(94, 88, 220, 0.18);
+  }
+
+  .frame-mat {
+    width: 100%;
+    height: 110px;
+    border-radius: 11px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background-color: #eceeff;
+    background-image:
+      linear-gradient(45deg, rgba(128, 126, 214, 0.10) 25%, transparent 25%, transparent 75%, rgba(128, 126, 214, 0.10) 75%),
+      linear-gradient(45deg, rgba(128, 126, 214, 0.10) 25%, transparent 25%, transparent 75%, rgba(128, 126, 214, 0.10) 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 8px 8px;
+    border: 1px solid rgba(128, 126, 214, 0.20);
+    padding: 4px;
+    position: relative;
+  }
+
+  .frame-mat img {
+    width: 98px;
+    height: 98px;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+    filter: drop-shadow(0 4px 6px rgba(46, 40, 114, 0.20));
+  }
+
+  .frame-lock-tag {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    font-size: 9.5px;
+    font-weight: 900;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    opacity: 0;
+    transition: opacity 0.15s ease;
+    pointer-events: none;
+  }
+  .frame-card.is-locked-preview .frame-lock-tag {
+    opacity: 1;
+  }
+
+  .frame-meta {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    flex-wrap: wrap;
+    line-height: 1.25;
+  }
+  .frame-code {
+    font-size: 11px;
+    font-weight: 900;
+    color: var(--accent);
+    letter-spacing: 0.3px;
+  }
+  .frame-sep {
+    font-size: 11px;
+    font-weight: 900;
+    color: #9c97cc;
+  }
+  .frame-label {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--ink);
+  }
+
+  /* Global Cast Action Strip */
+  .cast-strip {
+    background: rgba(242, 243, 255, 0.92);
+    border: 1.5px solid rgba(128, 126, 214, 0.30);
+    border-radius: 15px;
+    padding: 10px 14px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .cast-strip-label {
+    font-size: 12px;
+    font-weight: 900;
+    color: #46408a;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .cast-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cast-btn {
+    border: 1.5px solid rgba(128, 126, 214, 0.36);
+    background: rgba(255, 255, 255, 0.96);
+    color: var(--ink);
+    border-radius: 999px;
+    padding: 6px 13px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+  }
+  .cast-btn:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(94, 88, 220, 0.16);
+  }
+  .cast-btn.wave-hit {
+    border-color: rgba(239, 68, 68, 0.38);
+    color: #be123c;
+  }
+  .cast-btn.wave-hit:hover {
+    background: #fff1f2;
+    border-color: #ef4444;
+    color: #9f1239;
+  }
+  .cast-btn.joy-btn {
+    border-color: rgba(16, 185, 129, 0.40);
+    color: #047857;
+  }
+  .cast-btn.joy-btn:hover {
+    background: #ecfdf5;
+    border-color: #10b981;
+    color: #065f46;
+  }
+  .cast-btn.stop-btn {
+    border-color: rgba(128, 126, 214, 0.36);
+    color: #5b5594;
+  }
+  .cast-btn.stop-btn.is-active {
+    background: #fff0f6;
+    border-color: rgba(225, 29, 116, 0.55);
+    color: #be123c;
+    box-shadow: 0 3px 10px rgba(225, 29, 116, 0.18);
+  }
+
+  /* ==================== BOTTOM SYMMETRIC 5x2 ROSTER GRID ==================== */
+  .roster-grid {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 14px;
+    row-gap: 20px;
+  }
+
+  @media (max-width: 1099px) {
+    .roster-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  .roster-card {
+    position: relative;
+    background: rgba(255, 255, 255, 0.92);
+    border: 1.5px solid rgba(128, 126, 214, 0.34);
+    border-radius: 18px;
+    padding: 11px 11px 12px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+  }
+  .roster-card:hover {
+    transform: translateY(-3px);
+    border-color: rgba(94, 88, 220, 0.58);
+    box-shadow: 0 10px 24px rgba(58, 52, 146, 0.15);
+  }
+  .roster-card.selected {
+    border-color: var(--accent);
+    background: rgba(255, 255, 255, 0.98);
+    box-shadow: 0 0 0 3px rgba(94, 88, 220, 0.22), 0 12px 26px rgba(68, 60, 168, 0.18);
+  }
+
+  /* Subtle Boss cyber-violet accent */
+  .roster-card.boss-accent {
+    border-color: rgba(168, 85, 247, 0.50);
+    background: linear-gradient(180deg, rgba(252, 247, 255, 0.96) 0%, rgba(246, 238, 255, 0.94) 100%);
+  }
+  .roster-card.boss-accent:hover {
+    border-color: rgba(168, 85, 247, 0.78);
+    box-shadow: 0 10px 24px rgba(147, 51, 234, 0.18);
+  }
+  .roster-card.boss-accent.selected {
+    border-color: #9333ea;
+    box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.26), 0 12px 26px rgba(147, 51, 234, 0.22);
+  }
+
+  /* Subtle SAM ember accent */
+  .roster-card.sam-accent {
+    border-color: rgba(245, 158, 11, 0.50);
+    background: linear-gradient(180deg, rgba(255, 252, 245, 0.96) 0%, rgba(244, 252, 248, 0.94) 100%);
+  }
+  .roster-card.sam-accent:hover {
+    border-color: rgba(217, 119, 6, 0.76);
+    box-shadow: 0 10px 24px rgba(217, 119, 6, 0.16);
+  }
+  .roster-card.sam-accent.selected {
+    border-color: #d97706;
+    box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.24), 0 12px 26px rgba(217, 119, 6, 0.18);
+  }
+
+  .roster-card.speaking {
+    z-index: 30;
+    border-color: #ec4899 !important;
+    box-shadow: 0 0 0 3px rgba(236, 72, 153, 0.26), 0 12px 26px rgba(219, 39, 119, 0.22) !important;
+  }
+
+  .roster-card.hit-flash {
+    border-color: #ef4444 !important;
+    animation: seatHitShake 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97);
+  }
+
+  .roster-head {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 6px;
+    padding: 0 2px;
+  }
+  .roster-name {
+    font-size: 13.5px;
+    font-weight: 900;
+    color: var(--ink);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .roster-tag {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--tag-bg, #eef0ff);
+    color: var(--tag-fg, #5248c8);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .roster-stage {
+    position: relative;
+    width: 100%;
+    height: 144px;
+    border-radius: 13px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: visible;
+    background:
+      radial-gradient(circle at 50% 44%, rgba(255, 255, 255, 0.75) 0%, transparent 66%),
+      linear-gradient(180deg, #e9eaff 0%, #d9dbfc 100%);
+    border: 1px solid rgba(128, 126, 214, 0.22);
+    padding-bottom: 4px;
+  }
+  .roster-card.boss-accent .roster-stage {
+    background:
+      radial-gradient(circle at 50% 42%, rgba(216, 180, 254, 0.45) 0%, transparent 64%),
+      linear-gradient(180deg, #f3e8ff 0%, #e4d4fe 100%);
+    border-color: rgba(168, 85, 247, 0.28);
+  }
+  .roster-card.sam-accent .roster-stage {
+    background:
+      radial-gradient(circle at 50% 42%, rgba(254, 243, 199, 0.60) 0%, transparent 64%),
+      linear-gradient(180deg, #ecfdf5 0%, #fef3c7 100%);
+    border-color: rgba(245, 158, 11, 0.28);
+  }
+
+  .roster-img {
+    width: 134px;
+    height: 134px;
+    object-fit: contain;
+    pointer-events: none;
+    user-select: none;
+    transform-origin: 50% 94%;
+    animation: chibiBreathe 2.7s ease-in-out infinite;
+    filter: drop-shadow(0 5px 8px rgba(48, 42, 120, 0.22));
+    will-change: transform;
+  }
+  .roster-card.speaking .roster-img { animation: none; }
+  .roster-img.joy-hop {
+    animation: chibiJoyHop 0.72s cubic-bezier(0.28, 0.84, 0.42, 1) !important;
+  }
+
+  .roster-bubble {
+    position: absolute;
+    top: -8px;
+    left: 50%;
+    transform: translate(-50%, -100%) scale(0.95);
+    width: max-content;
+    max-width: 230px;
+    background: rgba(255, 255, 255, 0.98);
+    border: 1.5px solid #f472b6;
+    border-radius: 11px;
+    padding: 5px 11px;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.35;
+    text-align: center;
+    color: var(--ink);
+    white-space: normal;
+    box-shadow: 0 8px 20px rgba(219, 39, 119, 0.24);
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    z-index: 35;
+  }
+  .roster-bubble::after {
+    content: "";
+    position: absolute;
+    bottom: -5px;
+    left: 50%;
+    width: 8px;
+    height: 8px;
+    margin-left: -4px;
+    background: rgba(255, 255, 255, 0.98);
+    border-right: 1.5px solid #f472b6;
+    border-bottom: 1.5px solid #f472b6;
+    transform: rotate(45deg);
+  }
+  .roster-card.speaking .roster-bubble {
+    opacity: 1;
+    transform: translate(-50%, -100%) scale(1);
+  }
+
+  .roster-selected-dot {
+    position: absolute;
+    top: 6px;
+    left: 7px;
+    font-size: 9.5px;
+    font-weight: 900;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: var(--accent);
+    color: #fff;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.16s ease;
+  }
+  .roster-card.selected .roster-selected-dot {
+    opacity: 1;
+  }
+  .roster-card.boss-accent.selected .roster-selected-dot {
+    background: #9333ea;
+  }
+  .roster-card.sam-accent.selected .roster-selected-dot {
+    background: #d97706;
+  }
+
+  .roster-actions {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .mini-btn {
+    border: 1.5px solid rgba(128, 126, 214, 0.36);
+    background: rgba(255, 255, 255, 0.96);
+    color: #3e3788;
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: 800;
+    padding: 5px 6px;
+    border-radius: 10px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: all 0.14s ease;
+  }
+  .mini-btn:hover {
+    background: #eef0ff;
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+  .mini-btn.speaking-now {
+    background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+    border-color: transparent;
+    color: #fff;
+  }
+  .mini-btn.red {
+    border-color: rgba(239, 68, 68, 0.34);
+    color: #be123c;
+  }
+  .mini-btn.red:hover {
+    background: #fff1f2;
+    border-color: #ef4444;
+    color: #9f1239;
+  }
+
+  /* ==================== SHARED SPRITE KEYFRAMES ==================== */
+  @keyframes chibiBreathe {
+    0%, 100% { transform: scaleY(1) scaleX(1) translateY(0); }
+    50% { transform: scaleY(1.028) scaleX(0.986) translateY(-2.5px); }
+  }
+
+  @keyframes chibiJoyHop {
+    0% { transform: translateY(0) scale(1, 1); }
+    18% { transform: translateY(3px) scale(1.06, 0.93); }
+    42% { transform: translateY(-16px) scale(0.96, 1.05); }
+    62% { transform: translateY(2px) scale(1.04, 0.96); }
+    80% { transform: translateY(-8px) scale(0.98, 1.03); }
+    100% { transform: translateY(0) scale(1, 1); }
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- ==================== UNIFIED TOPBAR ==================== -->
+  <header class="topbar">
+    <div class="title-wrap">
+      <div class="title-row">
+        <h1>🎭 星穹立绘台 · 全 10 人设第 2 档动态立绘 &amp; 实时口型演播室</h1>
+        <span id="preloadPill" class="status-pill" aria-live="polite">
+          <span class="dot"></span>
+          <span id="preloadText">0 / 40 精灵帧预载中...</span>
+        </span>
+      </div>
+      <p class="title-sub">自然呼吸 + 独立随机眨眼 + Web Audio RMS 实时声波口型 + 受击震屏 · 100% 纯本地资产</p>
+    </div>
+    <nav class="top-nav" aria-label="工坊导航">
+      <a class="nav-pill" href="/assets/cards_preview.html">🃏 牌面图鉴</a>
+      <a class="nav-pill" href="/assets/voice_studio.html">🎙️ 语音台</a>
+      <a class="nav-pill" href="/assets/vfx_preview.html">✨ 特效台</a>
+      <a class="nav-pill back-btn" href="/">← 返回牌桌</a>
+    </nav>
+  </header>
+
+  <!-- ==================== TOP PANEL: 实装座位预览 & 4帧拆解台 ==================== -->
+  <section class="glass-panel">
+    <div class="section-head">
+      <div class="section-title">
+        <span class="section-bar"></span>
+        <span>实装座位预览 &amp; 4帧拆解台</span>
+      </div>
+      <span id="simMetaPill" class="section-meta">当前演播：银狼 · 常态</span>
+    </div>
+
+    <div class="studio-grid">
+      <!-- Left (~344px): Miniature HSR Tabletop Arena Stage -->
+      <div class="sim-left">
+        <div id="miniArena" class="mini-arena">
+          <div class="arena-ring-deco" aria-hidden="true"></div>
+          <span id="arenaThemeTag" class="arena-corner-tag">🎨 星穹牌桌实装视图</span>
+
+          <div id="simSeatCard" class="sim-seat">
+            <div id="simBubble" class="sim-bubble">
+              <span class="wave-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+              <span id="simBubbleText">就你？先过我这关再说。</span>
+            </div>
+
+            <div class="seat-name-tab">
+              <span id="simSeatNum" class="snum">1号</span>
+              <span>·</span>
+              <span id="simSeatName">银狼</span>
+            </div>
+
+            <button id="simRoleBadge" type="button" class="role-circle lord" title="点击切换身份标（主 / BOSS / 反 / 忠 / 内）">主</button>
+
+            <div class="sim-visual-box">
+              <img id="simChibiImg" class="sim-chibi-img" src="/assets/chibis/silverwolf/idle.png" alt="银狼" />
+              <span id="simFrameChip" class="sim-frame-chip">idle</span>
+              <div id="simFloatLayer" class="float-layer" aria-hidden="true"></div>
+            </div>
+
+            <div class="hp-cake-row" title="点击草莓蛋糕卷增减体力（触发受击 / 治疗音效）">
+              <div id="simHpCakes" class="hp-cakes-group"></div>
+              <span id="simHpNum" class="hp-num-label">4 / 4</span>
+            </div>
+
+            <div class="dying-sos-pill">🆘 濒死求桃</div>
+          </div>
+
+          <div class="sim-rms-strip">
+            <div class="sim-rms-meta">
+              <span id="simSyncLabel">✨ 待机呼吸 · 自然眨眼</span>
+              <span id="simRmsPct">RMS 0%</span>
+            </div>
+            <div class="sim-rms-track">
+              <div id="simRmsFill" class="sim-rms-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-controls">
+          <button id="btnToggleTheme" type="button" class="ctrl-btn">🎨 星穹桌 / 🌙 BOSS暗紫</button>
+          <button id="btnToggleSos" type="button" class="ctrl-btn">🆘 濒死红警</button>
+          <button id="btnSimSpeak" type="button" class="ctrl-btn primary-speak">🎙️ 语音对口型</button>
+          <button id="btnSimHit" type="button" class="ctrl-btn hit-btn">💥 受击抖屏</button>
+        </div>
+      </div>
+
+      <!-- Right (1fr): Selected Persona Info + 4-Frame Breakdown + Cast Strip -->
+      <div class="sim-right">
+        <div class="persona-header-card">
+          <div class="persona-title-row">
+            <div class="persona-name-group">
+              <h2 id="detailName" class="persona-big-name">银狼</h2>
+              <span id="detailTag" class="pill-tag">常态</span>
+              <span id="detailSkill" class="pill-skill">技能 · 植入弱点</span>
+            </div>
+            <span id="detailVoiceBadge" class="pill-tts-engine">🎙️ GPT-SoVITS 专模</span>
+          </div>
+          <div id="detailQuote" class="persona-quote-bar">“就你？先过我这关再说。”</div>
+        </div>
+
+        <div class="frames-section">
+          <div class="frames-subhead">
+            <span class="frames-subhead-title">🎞️ 4 帧精灵表实时拆解</span>
+            <span id="framesStatusHint" class="frames-subhead-hint">点击任意帧卡在左侧座位定格预览</span>
+          </div>
+
+          <div id="framesGrid" class="frames-grid">
+            <button type="button" class="frame-card" data-frame="idle">
+              <div class="frame-mat">
+                <span class="frame-lock-tag">预览中</span>
+                <img id="frameImg_idle" src="/assets/chibis/silverwolf/idle.png" alt="idle 待机呼吸" />
+              </div>
+              <div class="frame-meta">
+                <span class="frame-code">idle</span>
+                <span class="frame-sep">·</span>
+                <span class="frame-label">待机呼吸</span>
+              </div>
+            </button>
+
+            <button type="button" class="frame-card" data-frame="blink">
+              <div class="frame-mat">
+                <span class="frame-lock-tag">预览中</span>
+                <img id="frameImg_blink" src="/assets/chibis/silverwolf/blink.png" alt="blink 自然眨眼" />
+              </div>
+              <div class="frame-meta">
+                <span class="frame-code">blink</span>
+                <span class="frame-sep">·</span>
+                <span class="frame-label">自然眨眼</span>
+              </div>
+            </button>
+
+            <button type="button" class="frame-card" data-frame="talk">
+              <div class="frame-mat">
+                <span class="frame-lock-tag">预览中</span>
+                <img id="frameImg_talk" src="/assets/chibis/silverwolf/talk.png" alt="talk 声波张嘴" />
+              </div>
+              <div class="frame-meta">
+                <span class="frame-code">talk</span>
+                <span class="frame-sep">·</span>
+                <span class="frame-label">声波张嘴</span>
+              </div>
+            </button>
+
+            <button type="button" class="frame-card" data-frame="hit">
+              <div class="frame-mat">
+                <span class="frame-lock-tag">预览中</span>
+                <img id="frameImg_hit" src="/assets/chibis/silverwolf/hit.png" alt="hit 受击" />
+              </div>
+              <div class="frame-meta">
+                <span class="frame-code">hit</span>
+                <span class="frame-sep">·</span>
+                <span class="frame-label">受击 &gt;&lt;</span>
+              </div>
+            </button>
+          </div>
+        </div>
+
+        <div class="cast-strip">
+          <span class="cast-strip-label">🎬 全员群演联调</span>
+          <div class="cast-actions">
+            <button id="btnAllBlink" type="button" class="cast-btn">😉 全员眨眼</button>
+            <button id="btnAllHit" type="button" class="cast-btn wave-hit">💥 全员受击波浪</button>
+            <button id="btnAllJoy" type="button" class="cast-btn joy-btn">🎉 全员雀跃弹跳</button>
+            <button id="btnStopAllVoice" type="button" class="cast-btn stop-btn">⏹ 停止语音</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== BOTTOM PANEL: SYMMETRIC 5x2 ROSTER GRID ==================== -->
+  <section class="glass-panel">
+    <div class="section-head">
+      <div class="section-title">
+        <span class="section-bar pink"></span>
+        <span>全 10 人设动态立绘阵列</span>
+      </div>
+      <span class="section-meta">5 × 2 对称陈列 · 点击人设切换上方实装座位</span>
+    </div>
+
+    <div id="rosterGrid" class="roster-grid"></div>
+  </section>
+</div>
+
+<script src="/assets/ui/sfx.js?v=20261227v11"></script>
+<script>
+(() => {
+  "use strict";
+
+  const ROSTER = [
+    {
+      key: "silverwolf",
+      name: "银狼",
+      tag: "常态",
+      skill: "技能 · 植入弱点",
+      ttsHero: "silverwolf",
+      vm: "",
+      seatNum: 1,
+      role: "lord",
+      accentClass: "",
+      tagBg: "#ede9fe",
+      tagFg: "#5b21b6",
+      line: "就你？先过我这关再说。"
+    },
+    {
+      key: "silverwolf_boss",
+      name: "银狼 Lv.999",
+      tag: "彩蛋BOSS",
+      skill: "开挂 · 权限覆盖",
+      ttsHero: "silverwolf",
+      vm: "",
+      seatNum: 1,
+      role: "boss",
+      accentClass: "boss-accent",
+      tagBg: "#f3e8ff",
+      tagFg: "#7e22ce",
+      line: "这是你们逼我的，开挂模式启动！"
+    },
+    {
+      key: "sparkle",
+      name: "花火",
+      tag: "假面愚者",
+      skill: "技能 · 假面剧场",
+      ttsHero: "sparkle",
+      vm: "",
+      seatNum: 2,
+      role: "rebel",
+      accentClass: "",
+      tagBg: "#fce7f3",
+      tagFg: "#be185d",
+      line: "疼就对了，这才好戏开场呢！"
+    },
+    {
+      key: "firefly",
+      name: "流萤",
+      tag: "🌸平常",
+      skill: "技能 · 焦土强袭",
+      ttsHero: "firefly",
+      vm: "平常",
+      seatNum: 3,
+      role: "loyal",
+      accentClass: "",
+      tagBg: "#d1fae5",
+      tagFg: "#047857",
+      line: "抱歉，这口伤害必须给。"
+    },
+    {
+      key: "firefly_sam",
+      name: "萨姆",
+      tag: "🔥机甲",
+      skill: "机甲 · 焦土作战",
+      ttsHero: "firefly",
+      vm: "萨姆",
+      seatNum: 3,
+      role: "rebel",
+      accentClass: "sam-accent",
+      tagBg: "#fef3c7",
+      tagFg: "#b45309",
+      line: "焦土强袭！彻底燃烧吧！"
+    },
+    {
+      key: "march7th",
+      name: "三月七",
+      tag: "六相冰",
+      skill: "技能 · 冰晶照拂",
+      ttsHero: "march7th",
+      vm: "",
+      seatNum: 4,
+      role: "loyal",
+      accentClass: "",
+      tagBg: "#fdf2f8",
+      tagFg: "#db2777",
+      line: "谁让你先把我打到零血，这叫酒续命！"
+    },
+    {
+      key: "kafka",
+      name: "卡芙卡",
+      tag: "言灵",
+      skill: "技能 · 言灵支配",
+      ttsHero: "kafka",
+      vm: "",
+      seatNum: 5,
+      role: "rebel",
+      accentClass: "",
+      tagBg: "#f3e8ff",
+      tagFg: "#7e22ce",
+      line: "听我说，把牌交出来。"
+    },
+    {
+      key: "aventurine",
+      name: "砂金",
+      tag: "筹码豪赌",
+      skill: "技能 · 筹码豪赌",
+      ttsHero: "aventurine",
+      vm: "",
+      seatNum: 4,
+      role: "renegade",
+      accentClass: "",
+      tagBg: "#fef3c7",
+      tagFg: "#b45309",
+      line: "朋友，筹码还在桌上呢。"
+    },
+    {
+      key: "jingyuan",
+      name: "景元",
+      tag: "神君将军",
+      skill: "技能 · 神君敕令",
+      ttsHero: "jingyuan",
+      vm: "",
+      seatNum: 1,
+      role: "lord",
+      accentClass: "",
+      tagBg: "#e0f2fe",
+      tagFg: "#0369a1",
+      line: "小友莫急，神君先劈的是花火。"
+    },
+    {
+      key: "trailblazer",
+      name: "开拓者·星",
+      tag: "玩家",
+      skill: "主角 · 规则打破者",
+      ttsHero: "",
+      vm: "",
+      seatNum: 5,
+      role: "loyal",
+      accentClass: "",
+      tagBg: "#dbeafe",
+      tagFg: "#1d4ed8",
+      line: "规则，就是用来打破的！"
+    }
+  ];
+
+  const FRAMES = ["idle", "blink", "talk", "hit"];
+  const ROLE_CYCLE = [
+    { id: "lord", label: "主" },
+    { id: "boss", label: "BOSS" },
+    { id: "rebel", label: "反" },
+    { id: "loyal", label: "忠" },
+    { id: "renegade", label: "内" }
+  ];
+
+  const CAKE_FULL_SVG = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><ellipse cx="12" cy="19.5" rx="8.5" ry="2.6" fill="#fbcfe8"/><rect x="4.5" y="10.5" width="15" height="8.5" rx="3.6" fill="#fff7ed" stroke="#e11d48" stroke-width="1.3"/><path d="M4.5 13.4 Q8.2 15.8 12 13.4 Q15.8 15.8 19.5 13.4 L19.5 11.4 Q19.5 10.2 18 10.2 L6 10.2 Q4.5 10.2 4.5 11.4 Z" fill="#fda4af"/><circle cx="12" cy="8.2" r="3.1" fill="#e11d48"/><path d="M11.2 5.3 Q12.6 4.2 14.2 5.2" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round"/><circle cx="10.9" cy="7.5" r="0.8" fill="#ffe4e6"/></svg>`;
+  const CAKE_EMPTY_SVG = `<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="5" y="11" width="14" height="8" rx="3.4" fill="rgba(148,163,184,0.24)" stroke="rgba(100,116,139,0.58)" stroke-width="1.2" stroke-dasharray="2.5 2"/><circle cx="12" cy="8.5" r="2.6" fill="rgba(148,163,184,0.36)"/></svg>`;
+
+  const SPRITE_STATE = {};
+  const IMG_CACHE = [];
+
+  const SIM = {
+    selectedKey: "silverwolf",
+    hp: 4,
+    maxHp: 4,
+    bossTheme: false,
+    sosActive: false,
+    roleId: "lord",
+    lockedFrame: null,
+    lockTimer: null
+  };
+
+  const AUDIO = {
+    ctx: null,
+    el: null,
+    mediaSrc: null,
+    analyser: null,
+    rafId: null,
+    fallbackTimer: null,
+    stallTimer: null,
+    speakingKey: null,
+    playToken: 0
+  };
+
+  /* ==================== DOM REFS ==================== */
+  const elPreloadPill = document.getElementById("preloadPill");
+  const elPreloadText = document.getElementById("preloadText");
+  const elSimMetaPill = document.getElementById("simMetaPill");
+  const elMiniArena = document.getElementById("miniArena");
+  const elArenaThemeTag = document.getElementById("arenaThemeTag");
+  const elSimSeatCard = document.getElementById("simSeatCard");
+  const elSimBubbleText = document.getElementById("simBubbleText");
+  const elSimSeatNum = document.getElementById("simSeatNum");
+  const elSimSeatName = document.getElementById("simSeatName");
+  const elSimRoleBadge = document.getElementById("simRoleBadge");
+  const elSimChibiImg = document.getElementById("simChibiImg");
+  const elSimFrameChip = document.getElementById("simFrameChip");
+  const elSimFloatLayer = document.getElementById("simFloatLayer");
+  const elSimHpCakes = document.getElementById("simHpCakes");
+  const elSimHpNum = document.getElementById("simHpNum");
+  const elSimSyncLabel = document.getElementById("simSyncLabel");
+  const elSimRmsPct = document.getElementById("simRmsPct");
+  const elSimRmsFill = document.getElementById("simRmsFill");
+
+  const elBtnToggleTheme = document.getElementById("btnToggleTheme");
+  const elBtnToggleSos = document.getElementById("btnToggleSos");
+  const elBtnSimSpeak = document.getElementById("btnSimSpeak");
+  const elBtnSimHit = document.getElementById("btnSimHit");
+
+  const elDetailName = document.getElementById("detailName");
+  const elDetailTag = document.getElementById("detailTag");
+  const elDetailSkill = document.getElementById("detailSkill");
+  const elDetailVoiceBadge = document.getElementById("detailVoiceBadge");
+  const elDetailQuote = document.getElementById("detailQuote");
+  const elFramesStatusHint = document.getElementById("framesStatusHint");
+  const elFramesGrid = document.getElementById("framesGrid");
+
+  const elBtnAllBlink = document.getElementById("btnAllBlink");
+  const elBtnAllHit = document.getElementById("btnAllHit");
+  const elBtnAllJoy = document.getElementById("btnAllJoy");
+  const elBtnStopAllVoice = document.getElementById("btnStopAllVoice");
+  const elRosterGrid = document.getElementById("rosterGrid");
+
+  /* ==================== HELPERS & SAFE SFX ==================== */
+  function spriteUrl(key, frame) {
+    return `/assets/chibis/${key}/${frame}.png`;
+  }
+
+  function getPersona(key) {
+    return ROSTER.find((r) => r.key === key) || ROSTER[0];
+  }
+
+  function playSfx(name) {
+    const sfx = window.HSR_SFX;
+    if (!sfx) return;
+    try {
+      if (name === "damage") {
+        if (typeof sfx.damage === "function") {
+          sfx.damage();
+        } else if (typeof sfx.hit === "function") {
+          sfx.hit();
+        }
+        return;
+      }
+      if (typeof sfx[name] === "function") {
+        sfx[name]();
+      }
+    } catch (_) {}
+  }
+
+  function spawnFloatPop(container, text, kind) {
+    if (!container) return;
+    const node = document.createElement("span");
+    node.className = `float-pop ${kind}`;
+    node.textContent = text;
+    container.appendChild(node);
+    setTimeout(() => {
+      if (node.parentNode) node.parentNode.removeChild(node);
+    }, 820);
+  }
+
+  /* ==================== PRELOAD ALL 40 SPRITE FRAMES ==================== */
+  function preloadAllFrames() {
+    const total = ROSTER.length * FRAMES.length;
+    let loadedOk = 0;
+    let finished = 0;
+
+    const updateBadge = () => {
+      if (loadedOk >= total) {
+        elPreloadPill.classList.add("ready");
+        elPreloadText.textContent = `${total} / ${total} 精灵帧已预载`;
+      } else if (finished >= total) {
+        elPreloadPill.classList.remove("ready");
+        elPreloadText.textContent = `${loadedOk} / ${total} 精灵帧已加载`;
+      } else {
+        elPreloadText.textContent = `${loadedOk} / ${total} 精灵帧预载中...`;
+      }
+    };
+
+    for (const r of ROSTER) {
+      SPRITE_STATE[r.key] = { frame: "idle", lockedUntil: 0 };
+      for (const f of FRAMES) {
+        const im = new Image();
+        let settled = false;
+        im.onload = () => {
+          if (settled) return;
+          settled = true;
+          loadedOk += 1;
+          finished += 1;
+          updateBadge();
+        };
+        im.onerror = () => {
+          if (settled) return;
+          settled = true;
+          finished += 1;
+          updateBadge();
+        };
+        im.src = spriteUrl(r.key, f);
+        IMG_CACHE.push(im);
+      }
+    }
+  }
+
+  /* ==================== FRAME SYNC & 4-FRAME HIGHLIGHTS ==================== */
+  function updateFrameCardsHighlight(activeFrame) {
+    const cards = elFramesGrid.querySelectorAll(".frame-card");
+    cards.forEach((btn) => {
+      const f = btn.dataset.frame;
+      btn.classList.toggle("is-live-frame", f === activeFrame && !SIM.lockedFrame);
+      btn.classList.toggle("is-locked-preview", f === SIM.lockedFrame);
+    });
+  }
+
+  function applySimFrameVisual(frame) {
+    const url = spriteUrl(SIM.selectedKey, frame);
+    if (elSimChibiImg.getAttribute("data-src") !== url) {
+      elSimChibiImg.src = url;
+      elSimChibiImg.setAttribute("data-src", url);
+    }
+    elSimFrameChip.textContent = SIM.lockedFrame ? `${frame} · 定格` : frame;
+    updateFrameCardsHighlight(frame);
+  }
+
+  function setFrame(key, frame, force) {
+    const st = SPRITE_STATE[key];
+    if (!st) return;
+    if (force || st.frame !== frame) {
+      st.frame = frame;
+      const img = document.getElementById(`img_${key}`);
+      if (img) {
+        const url = spriteUrl(key, frame);
+        if (img.getAttribute("data-src") !== url) {
+          img.src = url;
+          img.setAttribute("data-src", url);
+        }
+      }
+    }
+    if (key === SIM.selectedKey && !SIM.lockedFrame) {
+      applySimFrameVisual(frame);
+    }
+  }
+
+  function clearFrameLock() {
+    if (SIM.lockTimer) {
+      clearTimeout(SIM.lockTimer);
+      SIM.lockTimer = null;
+    }
+    SIM.lockedFrame = null;
+    elFramesStatusHint.textContent = "点击任意帧卡在左侧座位定格预览";
+    const curFrame = (SPRITE_STATE[SIM.selectedKey] && SPRITE_STATE[SIM.selectedKey].frame) || "idle";
+    applySimFrameVisual(curFrame);
+  }
+
+  function previewSingleFrame(frame) {
+    if (SIM.lockedFrame === frame) {
+      playSfx("cardHover");
+      clearFrameLock();
+      return;
+    }
+    if (SIM.lockTimer) clearTimeout(SIM.lockTimer);
+    SIM.lockedFrame = frame;
+    applySimFrameVisual(frame);
+
+    const frameNames = {
+      idle: "待机呼吸",
+      blink: "自然眨眼",
+      talk: "声波张嘴",
+      hit: "受击 ><"
+    };
+    elFramesStatusHint.textContent = `定格预览：${frame} · ${frameNames[frame] || frame}（1.8s 后恢复）`;
+
+    if (frame === "hit") {
+      playSfx("damage");
+      elSimSeatCard.classList.remove("hit-flash");
+      void elSimSeatCard.offsetWidth;
+      elSimSeatCard.classList.add("hit-flash");
+      spawnFloatPop(elSimFloatLayer, "-1", "dmg");
+      setTimeout(() => elSimSeatCard.classList.remove("hit-flash"), 480);
+    } else {
+      playSfx("cardHover");
+    }
+
+    SIM.lockTimer = setTimeout(() => {
+      clearFrameLock();
+    }, 1800);
+  }
+
+  /* ==================== SEAT SIMULATOR STATE & RENDERING ==================== */
+  function renderRoleBadge() {
+    const info = ROLE_CYCLE.find((x) => x.id === SIM.roleId) || ROLE_CYCLE[0];
+    elSimRoleBadge.className = `role-circle ${info.id}`;
+    elSimRoleBadge.textContent = info.label;
+  }
+
+  function renderHpCakes() {
+    elSimHpCakes.innerHTML = "";
+    for (let i = 1; i <= SIM.maxHp; i++) {
+      const filled = i <= SIM.hp;
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = filled ? (SIM.hp <= 1 ? "hp-cake-btn low" : "hp-cake-btn") : "hp-cake-btn empty";
+      btn.title = filled ? `点击扣减体力（当前 ${SIM.hp}/${SIM.maxHp}）` : `点击回复至 ${i} 点体力`;
+      btn.innerHTML = filled ? CAKE_FULL_SVG : CAKE_EMPTY_SVG;
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        onClickCake(i);
+      });
+      elSimHpCakes.appendChild(btn);
+    }
+    elSimHpNum.textContent = `${SIM.hp} / ${SIM.maxHp}`;
+  }
+
+  function onClickCake(index) {
+    const prev = SIM.hp;
+    let next = prev;
+    if (index < prev) {
+      next = index;
+    } else if (index === prev) {
+      next = prev > 1 ? prev - 1 : SIM.maxHp;
+    } else {
+      next = index;
+    }
+    SIM.hp = Math.max(1, Math.min(SIM.maxHp, next));
+    renderHpCakes();
+
+    const diff = SIM.hp - prev;
+    if (diff < 0) {
+      triggerSimHitVisual(String(diff));
+    } else if (diff > 0) {
+      playSfx("heal");
+      spawnFloatPop(elSimFloatLayer, `+${diff}`, "heal");
+      triggerJoyHopOnImg(elSimChibiImg);
+    }
+  }
+
+  function updateSimThemeClasses() {
+    const p = getPersona(SIM.selectedKey);
+    elMiniArena.classList.toggle("boss-theme", SIM.bossTheme);
+    elArenaThemeTag.textContent = SIM.bossTheme ? "🌙 BOSS 暗紫副本场" : "🎨 星穹牌桌实装视图";
+    elBtnToggleTheme.classList.toggle("active-boss", SIM.bossTheme);
+    elBtnToggleTheme.textContent = SIM.bossTheme ? "🌙 BOSS暗紫（已开）" : "🎨 星穹桌 / 🌙 BOSS暗紫";
+
+    elSimSeatCard.classList.toggle("boss-glow", p.key === "silverwolf_boss");
+    elSimSeatCard.classList.toggle("sam-mode", p.key === "firefly_sam");
+    elSimSeatCard.classList.toggle("dying-sos", SIM.sosActive);
+    elBtnToggleSos.classList.toggle("active-sos", SIM.sosActive);
+    elBtnToggleSos.textContent = SIM.sosActive ? "🆘 濒死红警（激活）" : "🆘 濒死红警";
+  }
+
+  function syncSpeakButtonStates() {
+    const isSelectedSpeaking = AUDIO.speakingKey === SIM.selectedKey;
+    elSimSeatCard.classList.toggle("speaking", isSelectedSpeaking);
+    elBtnSimSpeak.classList.toggle("is-live", isSelectedSpeaking);
+    elBtnSimSpeak.textContent = isSelectedSpeaking ? "⏹ 停止对口型" : "🎙️ 语音对口型";
+    elBtnStopAllVoice.classList.toggle("is-active", Boolean(AUDIO.speakingKey));
+
+    ROSTER.forEach((r) => {
+      const btn = document.getElementById(`speakBtn_${r.key}`);
+      if (!btn) return;
+      const active = AUDIO.speakingKey === r.key;
+      btn.classList.toggle("speaking-now", active);
+      btn.textContent = active ? "⏹ 停止" : "🎙️ 试音";
+    });
+  }
+
+  function selectPersona(key, silent) {
+    const p = getPersona(key);
+    SIM.selectedKey = p.key;
+    SIM.roleId = p.role;
+    clearFrameLock();
+
+    elSimMetaPill.textContent = `当前演播：${p.name} · ${p.tag}`;
+    elSimSeatNum.textContent = `${p.seatNum}号`;
+    elSimSeatName.textContent = p.name;
+    elSimBubbleText.textContent = p.line;
+    elSimChibiImg.alt = p.name;
+
+    elDetailName.textContent = p.name;
+    elDetailTag.textContent = p.tag;
+    elDetailTag.style.background = p.tagBg;
+    elDetailTag.style.color = p.tagFg;
+    elDetailSkill.textContent = p.skill;
+    elDetailQuote.textContent = `“${p.line}”`;
+
+    if (p.ttsHero) {
+      const modeText = p.vm ? ` · ${p.vm}声线` : "";
+      elDetailVoiceBadge.className = "pill-tts-engine";
+      elDetailVoiceBadge.textContent = `🎙️ GPT-SoVITS 专模${modeText}`;
+    } else {
+      elDetailVoiceBadge.className = "pill-tts-engine demo";
+      elDetailVoiceBadge.textContent = "✨ 节拍演示口型";
+    }
+
+    FRAMES.forEach((f) => {
+      const img = document.getElementById(`frameImg_${f}`);
+      if (img) {
+        img.src = spriteUrl(p.key, f);
+        img.alt = `${p.name} ${f}`;
+      }
+    });
+
+    ROSTER.forEach((r) => {
+      const card = document.getElementById(`card_${r.key}`);
+      if (card) card.classList.toggle("selected", r.key === p.key);
+    });
+
+    renderRoleBadge();
+    updateSimThemeClasses();
+    const curFrame = (SPRITE_STATE[p.key] && SPRITE_STATE[p.key].frame) || "idle";
+    applySimFrameVisual(curFrame);
+    syncSpeakButtonStates();
+
+    if (!silent) {
+      playSfx("cardHover");
+    }
+  }
+
+  /* ==================== HIT, BLINK & JOY ANIMATIONS ==================== */
+  function triggerSimHitVisual(popText) {
+    const key = SIM.selectedKey;
+    clearFrameLock();
+    SPRITE_STATE[key].lockedUntil = performance.now() + 740;
+    setFrame(key, "hit", true);
+    applySimFrameVisual("hit");
+    playSfx("damage");
+
+    elSimSeatCard.classList.remove("hit-flash");
+    void elSimSeatCard.offsetWidth;
+    elSimSeatCard.classList.add("hit-flash");
+    spawnFloatPop(elSimFloatLayer, popText || "-1", "dmg");
+
+    const card = document.getElementById(`card_${key}`);
+    if (card) {
+      card.classList.remove("hit-flash");
+      void card.offsetWidth;
+      card.classList.add("hit-flash");
+      const layer = document.getElementById(`float_${key}`);
+      spawnFloatPop(layer, popText || "-1", "dmg");
+    }
+
+    setTimeout(() => {
+      elSimSeatCard.classList.remove("hit-flash");
+      if (card) card.classList.remove("hit-flash");
+      if (performance.now() >= SPRITE_STATE[key].lockedUntil - 15) {
+        setFrame(key, "idle", true);
+      }
+    }, 740);
+  }
+
+  function triggerHit(key, muteSfx) {
+    const st = SPRITE_STATE[key];
+    if (!st) return;
+    st.lockedUntil = performance.now() + 740;
+    setFrame(key, "hit", true);
+    if (!muteSfx) playSfx("damage");
+
+    const card = document.getElementById(`card_${key}`);
+    if (card) {
+      card.classList.remove("hit-flash");
+      void card.offsetWidth;
+      card.classList.add("hit-flash");
+      const layer = document.getElementById(`float_${key}`);
+      spawnFloatPop(layer, "-1", "dmg");
+    }
+
+    if (key === SIM.selectedKey) {
+      clearFrameLock();
+      applySimFrameVisual("hit");
+      elSimSeatCard.classList.remove("hit-flash");
+      void elSimSeatCard.offsetWidth;
+      elSimSeatCard.classList.add("hit-flash");
+      spawnFloatPop(elSimFloatLayer, "-1", "dmg");
+    }
+
+    setTimeout(() => {
+      if (card) card.classList.remove("hit-flash");
+      if (key === SIM.selectedKey) elSimSeatCard.classList.remove("hit-flash");
+      if (performance.now() >= st.lockedUntil - 15) {
+        setFrame(key, "idle", true);
+      }
+    }, 740);
+  }
+
+  function triggerJoyHopOnImg(imgEl) {
+    if (!imgEl) return;
+    imgEl.classList.remove("joy-hop");
+    void imgEl.offsetWidth;
+    imgEl.classList.add("joy-hop");
+    setTimeout(() => imgEl.classList.remove("joy-hop"), 760);
+  }
+
+  function triggerAllBlink() {
+    playSfx("cardHover");
+    clearFrameLock();
+    ROSTER.forEach((r) => {
+      if (AUDIO.speakingKey === r.key) return;
+      SPRITE_STATE[r.key].lockedUntil = performance.now() + 210;
+      setFrame(r.key, "blink", true);
+      setTimeout(() => {
+        if (AUDIO.speakingKey !== r.key && performance.now() >= SPRITE_STATE[r.key].lockedUntil - 15) {
+          setFrame(r.key, "idle", true);
+        }
+      }, 190);
+    });
+  }
+
+  function triggerAllHitWave() {
+    clearFrameLock();
+    ROSTER.forEach((r, idx) => {
+      setTimeout(() => {
+        triggerHit(r.key, idx % 2 === 1);
+      }, idx * 65);
+    });
+  }
+
+  function triggerAllJoyHop() {
+    playSfx("heal");
+    clearFrameLock();
+    ROSTER.forEach((r, idx) => {
+      setTimeout(() => {
+        const img = document.getElementById(`img_${r.key}`);
+        triggerJoyHopOnImg(img);
+        if (r.key === SIM.selectedKey) {
+          triggerJoyHopOnImg(elSimChibiImg);
+        }
+        if (AUDIO.speakingKey !== r.key && performance.now() >= SPRITE_STATE[r.key].lockedUntil) {
+          SPRITE_STATE[r.key].lockedUntil = performance.now() + 340;
+          setFrame(r.key, "talk", true);
+          setTimeout(() => {
+            if (AUDIO.speakingKey !== r.key && performance.now() >= SPRITE_STATE[r.key].lockedUntil - 15) {
+              setFrame(r.key, "idle", true);
+            }
+          }, 320);
+        }
+      }, idx * 55);
+    });
+  }
+
+  /* ==================== SAFE WEB AUDIO RMS LIP-SYNC ENGINE ==================== */
+  function setRmsMeter(rms, statusText, pctOverride) {
+    const pct = typeof pctOverride === "number"
+      ? Math.max(0, Math.min(100, Math.round(pctOverride)))
+      : Math.min(100, Math.round(rms * 310));
+    elSimRmsFill.style.width = `${pct}%`;
+    elSimRmsPct.textContent = `RMS ${pct}%`;
+    if (statusText) elSimSyncLabel.textContent = statusText;
+  }
+
+  function computeVoiceEnvelope(elapsedSec, seed) {
+    // Organic multi-harmonic voice syllable envelope cleanly spanning 24%–78%
+    const p1 = Math.sin(elapsedSec * 9.6 + seed);
+    const p2 = Math.sin(elapsedSec * 16.4 + seed * 1.7);
+    const p3 = Math.cos(elapsedSec * 5.4 + seed * 0.6);
+    const norm = Math.max(0, Math.min(1, 0.5 + 0.27 * p1 + 0.14 * p2 + 0.09 * p3));
+    const pct = Math.round(24 + norm * 54); // 24%..78%
+    return {
+      pct,
+      rms: pct / 310,
+      isOpen: pct >= 41
+    };
+  }
+
+  function cleanupAudioNodes() {
+    if (AUDIO.rafId) {
+      cancelAnimationFrame(AUDIO.rafId);
+      AUDIO.rafId = null;
+    }
+    if (AUDIO.fallbackTimer) {
+      clearInterval(AUDIO.fallbackTimer);
+      AUDIO.fallbackTimer = null;
+    }
+    if (AUDIO.stallTimer) {
+      clearTimeout(AUDIO.stallTimer);
+      AUDIO.stallTimer = null;
+    }
+    if (AUDIO.mediaSrc) {
+      try { AUDIO.mediaSrc.disconnect(); } catch (_) {}
+      AUDIO.mediaSrc = null;
+    }
+    if (AUDIO.analyser) {
+      try { AUDIO.analyser.disconnect(); } catch (_) {}
+      AUDIO.analyser = null;
+    }
+    if (AUDIO.el) {
+      try {
+        AUDIO.el.onplaying = null;
+        AUDIO.el.onended = null;
+        AUDIO.el.onerror = null;
+        AUDIO.el.pause();
+        AUDIO.el.removeAttribute("src");
+        AUDIO.el.load();
+      } catch (_) {}
+      AUDIO.el = null;
+    }
+  }
+
+  function stopSpeaking(statusText) {
+    AUDIO.playToken += 1;
+    cleanupAudioNodes();
+
+    const oldKey = AUDIO.speakingKey;
+    AUDIO.speakingKey = null;
+
+    if (oldKey) {
+      const oldCard = document.getElementById(`card_${oldKey}`);
+      const oldImg = document.getElementById(`img_${oldKey}`);
+      if (oldCard) oldCard.classList.remove("speaking");
+      if (oldImg) oldImg.style.transform = "";
+      if (performance.now() >= (SPRITE_STATE[oldKey] ? SPRITE_STATE[oldKey].lockedUntil : 0)) {
+        setFrame(oldKey, "idle", true);
+      }
+    }
+
+    elSimChibiImg.style.transform = "";
+    setRmsMeter(0, statusText || "✨ 待机呼吸 · 自然眨眼", 0);
+    syncSpeakButtonStates();
+  }
+
+  function unlockAudioContextSync() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!AUDIO.ctx) AUDIO.ctx = new AC();
+      if (AUDIO.ctx.state === "suspended") {
+        AUDIO.ctx.resume().catch(() => {});
+      }
+      return AUDIO.ctx;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function applyLipMotion(key, isOpen, rms, pctOverride) {
+    if (performance.now() >= SPRITE_STATE[key].lockedUntil) {
+      setFrame(key, isOpen ? "talk" : "idle");
+    }
+    const bounce = Math.min(9.5, rms * 40);
+    const squash = 1 + Math.min(0.055, rms * 0.24);
+    const tf = `translateY(${(-bounce).toFixed(1)}px) scaleY(${squash.toFixed(3)})`;
+
+    const cardImg = document.getElementById(`img_${key}`);
+    if (cardImg) cardImg.style.transform = tf;
+    if (key === SIM.selectedKey) {
+      elSimChibiImg.style.transform = tf;
+      setRmsMeter(rms, null, pctOverride);
+    }
+  }
+
+  function runDemoLipFlap(key, myToken, labelText, totalSteps) {
+    cleanupAudioNodes();
+    if (myToken !== AUDIO.playToken || AUDIO.speakingKey !== key) return;
+
+    playSfx("cardPlay");
+    elSimSyncLabel.textContent = labelText || "✨ 节拍演示口型";
+
+    const durationMs = Math.max(1200, (totalSteps || 13) * 140);
+    const startTs = performance.now();
+    const seed = key.length * 1.13 + (startTs % 7) * 0.37;
+
+    // Seed frame 0 immediately so RMS never flashes 0% during speaking
+    const initEnv = computeVoiceEnvelope(0.08, seed);
+    applyLipMotion(key, initEnv.isOpen, initEnv.rms, initEnv.pct);
+
+    const tickDemo = (now) => {
+      if (myToken !== AUDIO.playToken || AUDIO.speakingKey !== key) return;
+      const elapsedMs = now - startTs;
+      if (elapsedMs >= durationMs) {
+        stopSpeaking("✨ 演播完成 · 自然眨眼");
+        return;
+      }
+      const env = computeVoiceEnvelope(elapsedMs / 1000, seed);
+      applyLipMotion(key, env.isOpen, env.rms, env.pct);
+      AUDIO.rafId = requestAnimationFrame(tickDemo);
+    };
+    AUDIO.rafId = requestAnimationFrame(tickDemo);
+  }
+
+  async function speakLive(key) {
+    const r = getPersona(key);
+    if (!r) return;
+
+    // Clicking active speaker toggles stop cleanly
+    if (AUDIO.speakingKey === key) {
+      stopSpeaking("⏹ 已停止语音");
+      return;
+    }
+
+    // Create & resume AudioContext synchronously inside user gesture before any await!
+    const ctx = unlockAudioContextSync();
+
+    stopSpeaking();
+    clearFrameLock();
+    selectPersona(key, true);
+
+    const myToken = AUDIO.playToken;
+    AUDIO.speakingKey = key;
+
+    const card = document.getElementById(`card_${key}`);
+    if (card) card.classList.add("speaking");
+    syncSpeakButtonStates();
+
+    // Trailblazer has no dedicated GPT-SoVITS voice model -> smooth synced demo envelope (24%–78%)
+    if (!r.ttsHero) {
+      runDemoLipFlap(key, myToken, "✨ 开拓者演示口型", 13);
+      return;
+    }
+
+    elSimSyncLabel.textContent = "⚡ 正在请求本地 TTS 音频流...";
+    elSimRmsPct.textContent = "连接中";
+
+    const qs = new URLSearchParams({
+      hero_id: r.ttsHero,
+      text: r.line,
+      voice_mode: r.vm || ""
+    });
+    const audio = new Audio(`/api/tts/stream?${qs.toString()}`);
+    audio.crossOrigin = "anonymous";
+    audio.preload = "auto";
+    AUDIO.el = audio;
+
+    let started = false;
+    let fellBack = false;
+
+    const triggerFallback = (reasonLabel) => {
+      if (fellBack || myToken !== AUDIO.playToken) return;
+      fellBack = true;
+      runDemoLipFlap(key, myToken, reasonLabel || "✨ TTS离线 · 演示口型", 13);
+    };
+
+    // Guard against hung TTS request so UI never gets stuck
+    AUDIO.stallTimer = setTimeout(() => {
+      if (!started && myToken === AUDIO.playToken) {
+        triggerFallback("✨ 响应超时 · 演示口型");
+      }
+    }, 5500);
+
+    const startLipLoop = () => {
+      if (started || fellBack || myToken !== AUDIO.playToken) return;
+      started = true;
+      if (AUDIO.stallTimer) {
+        clearTimeout(AUDIO.stallTimer);
+        AUDIO.stallTimer = null;
+      }
+
+      const loopStartTs = performance.now();
+      const seed = key.length * 1.37 + 0.55;
+      let hooked = false;
+
+      try {
+        if (ctx && ctx.state === "suspended") {
+          ctx.resume().catch(() => {});
+        }
+        // Only wire Web Audio when context is actively running (never silently mute audio!)
+        if (ctx && ctx.state === "running") {
+          const src = ctx.createMediaElementSource(audio);
+          const analyser = ctx.createAnalyser();
+          analyser.fftSize = 256;
+          analyser.smoothingTimeConstant = 0.55;
+          src.connect(analyser);
+          analyser.connect(ctx.destination);
+          AUDIO.mediaSrc = src;
+          AUDIO.analyser = analyser;
+
+          const data = new Uint8Array(analyser.frequencyBinCount);
+          hooked = true;
+          elSimSyncLabel.textContent = "🔊 Web Audio RMS 实时口型";
+
+          let smoothedPct = 42;
+          let nearZeroStreak = 0;
+
+          const tick = (now) => {
+            if (myToken !== AUDIO.playToken || AUDIO.speakingKey !== key) return;
+            analyser.getByteTimeDomainData(data);
+            let sum = 0;
+            for (let i = 0; i < data.length; i++) {
+              const v = (data[i] - 128) / 128;
+              sum += v * v;
+            }
+            const rawRms = Math.sqrt(sum / data.length);
+            const rawPct = Math.min(100, Math.round(rawRms * 310));
+            const env = computeVoiceEnvelope((now - loopStartTs) / 1000, seed);
+
+            let displayPct = rawPct;
+            let effRms = rawRms;
+            let isOpen = rawRms > 0.028;
+
+            if (rawRms < 0.015) {
+              nearZeroStreak += 1;
+            } else {
+              nearZeroStreak = 0;
+            }
+
+            // When analyser reads near-zero RMS during active playback, drive smoothly with synced voice envelope (24%–78%)
+            if (nearZeroStreak >= 3 || rawPct < 24) {
+              const targetPct = rawPct >= 14 ? Math.max(24, Math.min(78, Math.round(rawPct * 0.45 + env.pct * 0.55))) : env.pct;
+              smoothedPct = smoothedPct * 0.55 + targetPct * 0.45;
+              displayPct = Math.max(24, Math.min(78, Math.round(smoothedPct)));
+              effRms = displayPct / 310;
+              isOpen = nearZeroStreak >= 3 ? env.isOpen : (rawRms > 0.024 || env.isOpen);
+            } else {
+              smoothedPct = smoothedPct * 0.45 + rawPct * 0.55;
+              displayPct = Math.max(24, Math.min(100, Math.round(smoothedPct)));
+              effRms = Math.max(rawRms, displayPct / 310);
+            }
+
+            applyLipMotion(key, isOpen, effRms, displayPct);
+            AUDIO.rafId = requestAnimationFrame(tick);
+          };
+          AUDIO.rafId = requestAnimationFrame(tick);
+        }
+      } catch (_) {}
+
+      if (!hooked) {
+        elSimSyncLabel.textContent = "🔊 语音播报 · 声波口型";
+        const initEnv = computeVoiceEnvelope(0.08, seed);
+        applyLipMotion(key, initEnv.isOpen, initEnv.rms, initEnv.pct);
+
+        const tickSynced = (now) => {
+          if (myToken !== AUDIO.playToken || AUDIO.speakingKey !== key) return;
+          const env = computeVoiceEnvelope((now - loopStartTs) / 1000, seed);
+          applyLipMotion(key, env.isOpen, env.rms, env.pct);
+          AUDIO.rafId = requestAnimationFrame(tickSynced);
+        };
+        AUDIO.rafId = requestAnimationFrame(tickSynced);
+      }
+    };
+
+    audio.onplaying = startLipLoop;
+    audio.onended = () => {
+      if (myToken !== AUDIO.playToken) return;
+      stopSpeaking("✨ 语音播报完毕 · 待机呼吸");
+    };
+    audio.onerror = () => {
+      if (myToken !== AUDIO.playToken) return;
+      triggerFallback("✨ TTS离线 · 演示口型");
+    };
+
+    try {
+      await audio.play();
+      if (myToken === AUDIO.playToken && !started && !fellBack) {
+        startLipLoop();
+      }
+    } catch (_) {
+      if (myToken === AUDIO.playToken) {
+        triggerFallback("✨ 演示口型模式");
+      }
+    }
+  }
+
+  /* ==================== RENDER 5x2 ROSTER GRID ==================== */
+  function renderRosterGrid() {
+    elRosterGrid.innerHTML = ROSTER.map((r, idx) => `
+      <article class="roster-card ${r.accentClass}" id="card_${r.key}" data-key="${r.key}" style="--tag-bg:${r.tagBg};--tag-fg:${r.tagFg};">
+        <div class="roster-bubble">“${r.line}”</div>
+        <div class="roster-head">
+          <span class="roster-name">${r.name}</span>
+          <span class="roster-tag">${r.tag}</span>
+        </div>
+        <div class="roster-stage">
+          <span class="roster-selected-dot">演播中</span>
+          <img
+            id="img_${r.key}"
+            class="roster-img"
+            style="animation-delay:${-(idx * 0.37).toFixed(2)}s"
+            src="${spriteUrl(r.key, "idle")}"
+            data-src="${spriteUrl(r.key, "idle")}"
+            alt="${r.name}"
+          />
+          <div id="float_${r.key}" class="float-layer" aria-hidden="true"></div>
+        </div>
+        <div class="roster-actions">
+          <button id="speakBtn_${r.key}" type="button" class="mini-btn" data-action="speak" data-key="${r.key}">🎙️ 试音</button>
+          <button type="button" class="mini-btn red" data-action="hit" data-key="${r.key}">💥 受击</button>
+        </div>
+      </article>
+    `).join("");
+
+    elRosterGrid.querySelectorAll(".roster-card").forEach((card) => {
+      card.addEventListener("click", () => {
+        selectPersona(card.dataset.key, false);
+      });
+    });
+
+    elRosterGrid.querySelectorAll("button[data-action]").forEach((btn) => {
+      btn.addEventListener("click", (ev) => {
+        ev.stopPropagation();
+        const key = btn.dataset.key;
+        if (btn.dataset.action === "speak") {
+          speakLive(key);
+        } else if (btn.dataset.action === "hit") {
+          triggerHit(key, false);
+        }
+      });
+    });
+  }
+
+  /* ==================== INDEPENDENT NATURAL BLINK TIMERS ==================== */
+  function startBlinkLoops() {
+    ROSTER.forEach((r) => {
+      const schedule = () => {
+        setTimeout(() => {
+          const now = performance.now();
+          const st = SPRITE_STATE[r.key];
+          if (st && AUDIO.speakingKey !== r.key && now >= st.lockedUntil) {
+            setFrame(r.key, "blink");
+            setTimeout(() => {
+              if (AUDIO.speakingKey !== r.key && performance.now() >= st.lockedUntil) {
+                setFrame(r.key, "idle");
+              }
+            }, 135);
+          }
+          schedule();
+        }, 2500 + Math.random() * 3400);
+      };
+      schedule();
+    });
+  }
+
+  /* ==================== BIND CONTROLS ==================== */
+  elBtnToggleTheme.addEventListener("click", () => {
+    SIM.bossTheme = !SIM.bossTheme;
+    updateSimThemeClasses();
+    playSfx(SIM.bossTheme ? "bossAwaken" : "cardPlay");
+  });
+
+  elBtnToggleSos.addEventListener("click", () => {
+    SIM.sosActive = !SIM.sosActive;
+    updateSimThemeClasses();
+    playSfx(SIM.sosActive ? "damage" : "heal");
+  });
+
+  elBtnSimSpeak.addEventListener("click", () => {
+    speakLive(SIM.selectedKey);
+  });
+
+  elBtnSimHit.addEventListener("click", () => {
+    triggerSimHitVisual("-1");
+  });
+
+  elSimRoleBadge.addEventListener("click", (ev) => {
+    ev.stopPropagation();
+    const curIdx = ROLE_CYCLE.findIndex((x) => x.id === SIM.roleId);
+    const next = ROLE_CYCLE[(curIdx + 1) % ROLE_CYCLE.length];
+    SIM.roleId = next.id;
+    renderRoleBadge();
+    playSfx("cardHover");
+  });
+
+  elFramesGrid.querySelectorAll(".frame-card").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      previewSingleFrame(btn.dataset.frame);
+    });
+  });
+
+  elBtnAllBlink.addEventListener("click", triggerAllBlink);
+  elBtnAllHit.addEventListener("click", triggerAllHitWave);
+  elBtnAllJoy.addEventListener("click", triggerAllJoyHop);
+  elBtnStopAllVoice.addEventListener("click", () => {
+    stopSpeaking("⏹ 已停止语音");
+    playSfx("cardHover");
+  });
+
+  window.addEventListener("beforeunload", () => {
+    cleanupAudioNodes();
+  });
+
+  /* ==================== BOOTSTRAP ==================== */
+  preloadAllFrames();
+  renderRosterGrid();
+  renderHpCakes();
+  selectPersona("silverwolf", true);
+  startBlinkLoops();
+})();
+</script>
+</body>
+</html>

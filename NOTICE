@@ -1,0 +1,25 @@
+THIRD-PARTY NOTICES & ATTRIBUTIONS
+==================================
+
+1. Honkai: Star Rail (崩坏：星穹铁道)
+   - Rights Holder: miHoYo / HoYoverse
+   - Role: Creative inspiration for characters, world-building, and train party concepts.
+   - This is an unofficial, strictly non-commercial fan project.
+
+2. Qwen3.5-2B (Alibaba Cloud / Qwen Team)
+   - License: Apache License 2.0
+   - Role: Base language model used for quantized local decision & character speech weights
+     (distributed separately via ModelScope / Hugging Face, not bundled in this Git repository).
+
+3. llama.cpp / llama-server (Georgi Gerganov & contributors)
+   - License: MIT License
+   - Role: Local GGUF inference & multi-LoRA runtime engine.
+
+4. GPT-SoVITS (RVC-Boss & contributors)
+   - License: MIT License
+   - Role: Optional external voice synthesis API interface (`api_v2` compatible).
+   - No copyrighted character voice weights or raw official voice recordings are distributed in this repo.
+
+5. aiohttp
+   - License: Apache License 2.0
+   - Role: Lightweight local WebUI HTTP server.

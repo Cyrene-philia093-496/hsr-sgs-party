@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>✨ 星穹特效台 · VFX 特效引擎 &amp; Web Audio 音效验收台</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --lav-top: #c7cafc;
+    --lav-mid: #b8bcf8;
+    --lav-bot: #a6aaf2;
+  }
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    background: linear-gradient(145deg, #e0e4ff 0%, #ede8ff 50%, #dceeff 100%);
+    color: #292454;
+    min-height: 100vh;
+    padding: 16px 20px 28px;
+    transition: background 0.35s ease, color 0.35s ease;
+  }
+  body.boss-arena-mode {
+    background: linear-gradient(145deg, #160c2e 0%, #241247 52%, #130b29 100%);
+    color: #ede9fe;
+  }
+  .shell {
+    max-width: 1380px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(0, 1.32fr) minmax(360px, 0.88fr);
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 1080px) {
+    .shell { grid-template-columns: 1fr; }
+  }
+  .topbar {
+    grid-column: 1 / -1;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 18px;
+    border-radius: 18px;
+    background: rgba(255, 255, 255, 0.86);
+    border: 2px solid rgba(126, 119, 230, 0.55);
+    box-shadow: 0 8px 24px rgba(84, 74, 196, 0.14);
+  }
+  body.boss-arena-mode .topbar {
+    background: rgba(28, 17, 56, 0.88);
+    border-color: rgba(217, 70, 239, 0.55);
+  }
+  .topbar h1 {
+    font-size: 17px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    color: #3a3185;
+  }
+  body.boss-arena-mode .topbar h1 { color: #f5d0fe; }
+  .topbar .sub {
+    font-size: 12px;
+    opacity: 0.78;
+    margin-top: 2px;
+  }
+  .top-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+  .pill-btn {
+    border: 2px solid #756de3;
+    background: linear-gradient(180deg, #918af7, #6e65de);
+    color: #fff;
+    font-weight: 800;
+    font-size: 12px;
+    padding: 7px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: transform 0.12s, box-shadow 0.15s, filter 0.15s;
+  }
+  .pill-btn:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(105, 96, 220, 0.38); }
+  .pill-btn:active { transform: translateY(0); }
+  .pill-btn.off { background: #64748b; border-color: #475569; }
+  .pill-btn.pink { border-color: #ec4899; background: linear-gradient(180deg, #f472b6, #db2777); }
+  .pill-btn.amber { border-color: #f59e0b; background: linear-gradient(180deg, #fbbf24, #d97706); }
+  .pill-btn.emerald { border-color: #10b981; background: linear-gradient(180deg, #34d399, #059669); }
+  .pill-btn.cyber { border-color: #22d3ee; background: linear-gradient(180deg, #0ea5e9, #6d28d9); }
+
+  .pill-btn.nav-link {
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    border-color: rgba(126, 119, 230, 0.45);
+    background: rgba(255, 255, 255, 0.92);
+    color: #362f7a;
+  }
+  .pill-btn.nav-link:hover {
+    border-color: #5e58dc;
+    color: #5e58dc;
+    background: #eef0ff;
+  }
+  body.boss-arena-mode .pill-btn.nav-link {
+    background: rgba(44, 24, 86, 0.9);
+    color: #f3e8ff;
+    border-color: rgba(217, 70, 239, 0.45);
+  }
+  .pill-btn.nav-link.back-home {
+    background: linear-gradient(135deg, #5e58dc, #4c46c2);
+    border-color: #5e58dc;
+    color: #fff;
+  }
+  .pill-btn.nav-link.back-home:hover {
+    color: #fff;
+    filter: brightness(1.06);
+  }
+  .nav-divider {
+    width: 1px;
+    height: 20px;
+    background: rgba(126, 119, 230, 0.32);
+    margin: 0 2px;
+  }
+
+  /* ---------- Mock 5-Seat HSR Party Tabletop ---------- */
+  .party-table {
+    position: relative;
+    border-radius: 22px;
+    border: 2.5px solid rgba(149, 134, 240, 0.58);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.65), 0 16px 38px rgba(72, 64, 168, 0.22);
+    background-color: #b7bbf8;
+    background-image:
+      radial-gradient(circle at 95% 5%, rgba(255, 255, 255, 0.34) 0%, transparent 25%),
+      radial-gradient(ellipse at 50% 45%, rgba(255, 255, 255, 0.24) 0%, transparent 64%),
+      repeating-conic-gradient(rgba(255, 255, 255, 0.09) 0% 25%, transparent 0% 50%),
+      linear-gradient(155deg, var(--lav-top) 0%, var(--lav-mid) 50%, var(--lav-bot) 100%);
+    background-size: 100% 100%, 100% 100%, 110px 110px, 100% 100%;
+    padding: 20px 22px 18px;
+    min-height: 620px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: visible;
+    transition: background 0.35s ease, border-color 0.35s ease;
+  }
+  body.boss-arena-mode .party-table {
+    border-color: rgba(232, 121, 249, 0.62);
+    box-shadow: 0 0 38px rgba(217, 70, 239, 0.38);
+    background-image:
+      radial-gradient(ellipse at 50% 44%, rgba(217, 70, 239, 0.24) 0%, transparent 65%),
+      repeating-conic-gradient(rgba(255, 255, 255, 0.045) 0% 25%, transparent 0% 50%),
+      linear-gradient(155deg, #2a174f 0%, #1e113d 100%);
+    background-size: 100% 100%, 110px 110px, 100% 100%;
+  }
+  .row-top {
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
+    gap: 14px;
+    z-index: 2;
+  }
+  .row-mid {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    margin: 14px 0;
+    z-index: 2;
+  }
+  .arena-pill {
+    flex: 1;
+    height: 158px;
+    border-radius: 999px;
+    border: 2px solid rgba(103, 96, 189, 0.36);
+    background: rgba(255, 255, 255, 0.14);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    color: rgba(61, 53, 140, 0.72);
+    font-weight: 800;
+    font-size: 13px;
+    text-align: center;
+    padding: 0 18px;
+  }
+  body.boss-arena-mode .arena-pill {
+    border-color: rgba(217, 70, 239, 0.42);
+    background: rgba(15, 8, 36, 0.34);
+    color: rgba(245, 208, 254, 0.82);
+  }
+  .row-bot {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 14px;
+    z-index: 2;
+  }
+  .mock-hand {
+    flex: 1;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    gap: 8px;
+    padding-bottom: 4px;
+  }
+  .mock-card {
+    position: relative;
+    width: 72px;
+    height: 100px;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #221d4a;
+    border: 2px solid #ffffff;
+    box-shadow: 0 6px 14px rgba(46, 50, 118, 0.22);
+    user-select: none;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+  }
+  .mock-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 0 0 2px #3b82f6, 0 10px 18px rgba(37, 99, 235, 0.30);
+  }
+  .mock-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 50% 28%;
+    display: block;
+  }
+  .mock-card .suit {
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    background: rgba(255, 255, 255, 0.94);
+    border-radius: 4px;
+    padding: 0 4px;
+    font-size: 10px;
+    font-weight: 900;
+    line-height: 1.3;
+    box-shadow: 0 1px 4px rgba(38, 40, 94, 0.16);
+  }
+  .mock-card.red .suit { color: #e11d48; }
+  .mock-card.black .suit { color: #1e1b4b; }
+  .mock-card .cname {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 5px 2px 3px;
+    background: linear-gradient(to top, rgba(28, 30, 68, 0.88) 55%, transparent);
+    color: #fff;
+    font-size: 10.5px;
+    font-weight: 800;
+    text-align: center;
+    line-height: 1.1;
+  }
+
+  /* Seat Card — Sleek Thin White Polaroid HSR Tabletop Seat */
+  .seat-card {
+    position: relative;
+    width: 138px;
+    background: #f8f9ff;
+    border: 1.5px solid rgba(255, 255, 255, 0.94);
+    border-radius: 12px;
+    padding: 6px 7px 7px;
+    box-shadow:
+      0 10px 24px rgba(68, 60, 168, 0.18),
+      0 2px 6px rgba(105, 96, 220, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    text-align: center;
+    cursor: pointer;
+    user-select: none;
+    transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  }
+  body.boss-arena-mode .seat-card {
+    background: #f6f0ff;
+    border-color: rgba(232, 121, 249, 0.52);
+    box-shadow: 0 10px 26px rgba(126, 34, 206, 0.34);
+  }
+  .seat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 12px 28px rgba(68, 60, 168, 0.24), 0 0 0 1.5px rgba(129, 140, 248, 0.35);
+  }
+  .seat-card.human {
+    border-color: rgba(56, 189, 248, 0.88);
+    box-shadow:
+      0 0 0 2px rgba(56, 189, 248, 0.22),
+      -3px 0 16px rgba(56, 189, 248, 0.38),
+      3px 0 16px rgba(244, 114, 182, 0.32),
+      0 10px 22px rgba(56, 189, 248, 0.20);
+  }
+  .seat-card.target-selected {
+    border-color: #f43f5e;
+    box-shadow: 0 0 0 2.5px rgba(244, 63, 94, 0.28), 0 12px 26px rgba(244, 63, 94, 0.28);
+  }
+  .seat-card.target-selected::after {
+    content: "🎯 TARGET";
+    position: absolute;
+    bottom: -10px;
+    top: auto;
+    left: 50%;
+    right: auto;
+    transform: translateX(-50%);
+    z-index: 12;
+    padding: 1.5px 8px;
+    border-radius: 999px;
+    background: #f43f5e;
+    color: #fff;
+    font-size: 9.5px;
+    font-weight: 900;
+    letter-spacing: 0.4px;
+    white-space: nowrap;
+    box-shadow: 0 2px 8px rgba(244, 63, 94, 0.45);
+  }
+  .seat-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 900;
+    color: #272252;
+    margin-bottom: 5px;
+    padding: 0 2px;
+  }
+  .seat-role {
+    font-size: 9.5px;
+    font-weight: 800;
+    padding: 1px 6px;
+    border-radius: 999px;
+    background: #eef0ff;
+    color: #5548c8;
+  }
+  .seat-avatar {
+    width: 100%;
+    height: 100px;
+    margin: 0 auto;
+    border-radius: 8px;
+    background: linear-gradient(180deg, #b8bcf8 0%, #9096ea 100%);
+    border: 1px solid rgba(255, 255, 255, 0.68);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+  }
+  body.boss-arena-mode #seat-sw .seat-avatar {
+    background: linear-gradient(180deg, #3b0764 0%, #701a75 100%);
+  }
+  .seat-avatar img {
+    width: 96px;
+    height: 96px;
+    object-fit: contain;
+    display: block;
+    filter: drop-shadow(0 4px 8px rgba(34, 28, 92, 0.28));
+  }
+  .seat-hp {
+    margin-top: 6px;
+    padding: 3px 6px;
+    border-radius: 7px;
+    background: #e8eafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+  .hp-cake-ico {
+    width: 17px;
+    height: 17px;
+    display: block;
+    filter: drop-shadow(0 1px 2px rgba(176, 52, 92, 0.22));
+  }
+
+  /* ---------- Right Control Deck ---------- */
+  .deck {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .panel {
+    background: rgba(255, 255, 255, 0.88);
+    border: 2px solid rgba(126, 119, 230, 0.45);
+    border-radius: 16px;
+    padding: 12px 14px;
+    box-shadow: 0 8px 22px rgba(84, 74, 196, 0.12);
+  }
+  body.boss-arena-mode .panel {
+    background: rgba(25, 16, 52, 0.86);
+    border-color: rgba(192, 132, 252, 0.45);
+  }
+  .panel h2 {
+    font-size: 13px;
+    font-weight: 900;
+    margin-bottom: 9px;
+    color: #4338ca;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  body.boss-arena-mode .panel h2 { color: #e879f9; }
+  .btn-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+  .btn-grid.three {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .fx-btn {
+    border: 1.5px solid rgba(111, 104, 222, 0.55);
+    background: linear-gradient(180deg, #ffffff, #f3f1ff);
+    color: #2e2a5c;
+    font-weight: 800;
+    font-size: 11.5px;
+    padding: 7px 8px;
+    border-radius: 10px;
+    cursor: pointer;
+    text-align: left;
+    transition: transform 0.1s, box-shadow 0.15s, border-color 0.15s, background 0.15s;
+  }
+  .fx-btn:hover {
+    transform: translateY(-1px);
+    border-color: #6366f1;
+    box-shadow: 0 4px 12px rgba(99, 102, 241, 0.22);
+    background: #ffffff;
+  }
+  .fx-btn:active { transform: translateY(0); }
+  .fx-btn.active-state {
+    background: linear-gradient(135deg, #db2777, #7c3aed);
+    border-color: #38bdf8;
+    color: #ffffff;
+    box-shadow: -2px 0 12px rgba(56, 189, 248, 0.55), 2px 0 12px rgba(244, 63, 94, 0.55);
+  }
+  body.boss-arena-mode .fx-btn {
+    background: linear-gradient(180deg, #2d1b58, #211343);
+    border-color: rgba(168, 85, 247, 0.55);
+    color: #f3e8ff;
+  }
+  body.boss-arena-mode .fx-btn:hover {
+    border-color: #22d3ee;
+    background: #362068;
+  }
+  .status-bar {
+    font-size: 11.5px;
+    font-family: Consolas, "Microsoft YaHei", monospace;
+    padding: 8px 11px;
+    border-radius: 10px;
+    background: rgba(15, 23, 42, 0.88);
+    color: #67e8f9;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+  }
+  .status-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #4ade80;
+    margin-right: 6px;
+  }
+  .status-dot.idle { background: #94a3b8; }
+  /* Mock table has 3 top-row seats, so seat Kafka whisper pill cleanly in the open top of the center oval */
+  body .hsr-kh-whisper-pill {
+    top: 206px !important;
+    bottom: auto !important;
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;width:0;height:0;overflow:hidden;" aria-hidden="true">
+  <defs>
+    <symbol id="hsr-cake-hp" viewBox="0 0 24 24">
+      <ellipse cx="12" cy="19.5" rx="8.5" ry="2.6" fill="#fbcfe8"/>
+      <rect x="4.5" y="10.5" width="15" height="8.5" rx="3.6" fill="#fff7ed" stroke="#e11d48" stroke-width="1.3"/>
+      <path d="M4.5 13.4 Q8.2 15.8 12 13.4 Q15.8 15.8 19.5 13.4 L19.5 11.4 Q19.5 10.2 18 10.2 L6 10.2 Q4.5 10.2 4.5 11.4 Z" fill="#fda4af"/>
+      <circle cx="12" cy="8.2" r="3.1" fill="#e11d48"/>
+      <path d="M11.2 5.3 Q12.6 4.2 14.2 5.2" stroke="#16a34a" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+      <circle cx="10.9" cy="7.5" r="0.8" fill="#ffe4e6"/>
+    </symbol>
+  </defs>
+</svg>
+<div class="shell">
+  <header class="topbar">
+    <div>
+      <h1>✨ 星穹特效台 · VFX 特效引擎 &amp; Web Audio 音效验收台</h1>
+      <div class="sub">100% 纯本地 Canvas 2D + SVG + CSS 硬件加速 + Web Audio API（零外部依赖 · 点击任意座位切换目标）</div>
+    </div>
+    <div class="top-actions">
+      <button id="btnDemo" class="pill-btn amber">🎬 一键全套巡礼</button>
+      <button id="btnTheme" class="pill-btn cyber">🌙 暗紫 Boss 桌面</button>
+      <button id="btnDuck" class="pill-btn off">🎙️ 语音压低: 关</button>
+      <button id="btnAudio" class="pill-btn emerald">🔊 音效: 开</button>
+      <span class="nav-divider" aria-hidden="true"></span>
+      <a class="pill-btn nav-link" href="/assets/cards_preview.html">🃏 牌面图鉴</a>
+      <a class="pill-btn nav-link" href="/assets/voice_studio.html">🎙️ 语音台</a>
+      <a class="pill-btn nav-link" href="/assets/chibi_preview.html">🎭 立绘台</a>
+      <a class="pill-btn nav-link back-home" href="/">← 返回牌桌</a>
+    </div>
+  </header>
+
+  <!-- Mock 5-Seat HSR Tabletop -->
+  <section id="partyTable" class="party-table">
+    <div class="row-top">
+      <div id="seat-kafka" class="seat-card" data-seat="卡芙卡">
+        <div class="seat-head"><span>卡芙卡</span><span class="seat-role">星核猎手</span></div>
+        <div class="seat-avatar"><img src="./chibis/kafka/idle.png" alt="卡芙卡" onerror="this.style.display='none'" /></div>
+        <div class="seat-hp" aria-label="4/4 体力"><svg class="hp-cake-ico" viewBox="0 0 24 24"><use href="#hsr-cake-hp"/></svg><svg class="hp-cake-ico" viewBox="0 0 24 24"><use href="#hsr-cake-hp"/></svg><svg class="hp-cake-ico" viewBox="0 0 24 24"><use href="#hsr-cake-hp"/></svg><svg class="hp-cake-ico" viewBox="0 0 24 24"><use href="#hsr-cake-hp"/></svg></div>
+      </div>
+
+      <div id="seat-sw" class="seat-card target-selected" data-seat="银狼">
+        <div class="seat-head"><span id="swName">银狼</span><span id="swRole" class="seat-role">骇客</span></div>
+        <div class="seat-avatar"><img id="swImg" src="./chibis/silverwolf/idle.png" alt="银狼" onerror="this.style.display='none'" /></div>
+        <div class="seat-hp" aria-label="4/4 体力"><svg class="hp-cake-ico" viewBox="0 0 24 24"><use href="#hsr-cake-hp"/></svg><svg class="hp-cake-ico" viewBox="0 0 24 24"><use href="#hsr-cake-hp"/></svg><svg class="hp-cake-ico" viewBox="0 0 24 24"><use href="#hsr-cake-hp"/></svg><svg class="hp-cake-ico" viewBox="0 0 24 24"><use href="#hsr-cake-hp"/></svg></div>
+      </div>
+
+      <div id="seat-jy" class="seat-card" data-seat="景元">
+        <div class="seat-head"><span>景元</span><span class="seat-role">将军</span></div>
+        <div class="seat-avatar"><img src="./chibis/jingyuan/idle.png" alt="景元" onerror="this.style.display='none'" /></div>
+        <div class="seat-hp" aria-label="4/4 体力"><svg class="hp-cake-ico" viewBox="0 0 24 24"><use href="#hsr-cake-hp"/></svg><svg class="hp-cake-ico" viewBox="0 0 24 24"><use href="#hsr-cake-hp"/></svg><svg class="hp-cake-ico" viewBox="0 0 24 24"><use href="#hsr-cake-hp"/></svg><svg class="hp-cake-ico" viewBox="0 0 24 24"><use href="#hsr-cake-hp"/></svg></div>
+      </div>
+    </div>
+
+    <div class="row-mid">
+      <div class="arena-pill">
+        <div>✦ 中央牌桌结算区 (#partyTable) ✦</div>
+        <div id="arenaHint" style="font-size:11.5px; opacity:0.82;">当前目标：银狼 · 点击任意座位角色卡切换技能目标</div>
+      </div>
+
+      <div id="seat-flex" class="seat-card" data-seat="花火/三月七/流萤">
+        <div class="seat-head"><span id="flexName">花火</span><span id="flexRole" class="seat-role">假面愚者</span></div>
+        <div class="seat-avatar"><img id="flexImg" src="./chibis/sparkle/idle.png" alt="花火" onerror="this.style.display='none'" /></div>
+        <div class="seat-hp" aria-label="4/4 体力"><svg class="hp-cake-ico" viewBox="0 0 24 24"><use href="#hsr-cake-hp"/></svg><svg class="hp-cake-ico" viewBox="0 0 24 24"><use href="#hsr-cake-hp"/></svg><svg class="hp-cake-ico" viewBox="0 0 24 24"><use href="#hsr-cake-hp"/></svg><svg class="hp-cake-ico" viewBox="0 0 24 24"><use href="#hsr-cake-hp"/></svg></div>
+      </div>
+    </div>
+
+    <div class="row-bot">
+      <div id="seat-human" class="seat-card human" data-seat="开拓者(玩家)">
+        <div class="seat-head"><span>开拓者</span><span class="seat-role">玩家</span></div>
+        <div class="seat-avatar"><img src="./chibis/trailblazer/idle.png" alt="开拓者" onerror="this.style.display='none'" /></div>
+        <div class="seat-hp" aria-label="4/4 体力"><svg class="hp-cake-ico" viewBox="0 0 24 24"><use href="#hsr-cake-hp"/></svg><svg class="hp-cake-ico" viewBox="0 0 24 24"><use href="#hsr-cake-hp"/></svg><svg class="hp-cake-ico" viewBox="0 0 24 24"><use href="#hsr-cake-hp"/></svg><svg class="hp-cake-ico" viewBox="0 0 24 24"><use href="#hsr-cake-hp"/></svg></div>
+      </div>
+
+      <div class="mock-hand">
+        <div class="mock-card red"><img src="./cards/slash.png" alt="杀" /><span class="suit">♥J</span><span class="cname">杀</span></div>
+        <div class="mock-card red"><img src="./cards/dodge.png" alt="闪" /><span class="suit">♦2</span><span class="cname">闪</span></div>
+        <div class="mock-card red"><img src="./cards/peach.png" alt="桃" /><span class="suit">♥Q</span><span class="cname">桃</span></div>
+        <div class="mock-card black"><img src="./cards/alcohol.png" alt="酒" /><span class="suit">♠9</span><span class="cname">酒</span></div>
+        <div class="mock-card black"><img src="./cards/wuxie.png" alt="无懈可击" /><span class="suit">♣Q</span><span class="cname">无懈可击</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Right Control Deck -->
+  <aside class="deck">
+    <div class="status-bar">
+      <span><i id="loopDot" class="status-dot idle"></i><span id="loopState">IDLE (0% CPU)</span></span>
+      <span id="lastCall">Ready</span>
+    </div>
+
+    <div class="panel">
+      <h2>1. 角色专属技 VFX + SFX</h2>
+      <div class="btn-grid">
+        <button class="fx-btn" onclick="runFx('coinWin')">🪙 砂金筹码 ♥ 豪赌成功</button>
+        <button class="fx-btn" onclick="runFx('coinFail')">🪙 砂金筹码 ♠ 判定黑色</button>
+        <button class="fx-btn" onclick="runFx('baguaRed')">☯ 八卦阵 ♥ 闪避成功</button>
+        <button class="fx-btn" onclick="runFx('baguaBlack')">☯ 八卦阵 ♠ 判定失效</button>
+        <button class="fx-btn" onclick="runFx('kafkaThreads')">🕸 卡芙卡【言灵支配】</button>
+        <button id="btnHypno" class="fx-btn" onclick="toggleHypnosis()">👁 催眠色差模糊: OFF</button>
+        <button class="fx-btn" onclick="runFx('swCube')">🧊 银狼【植入弱点】魔方</button>
+        <button class="fx-btn" onclick="runFx('jingyuan')">⚡ 景元【神君敕令】</button>
+        <button class="fx-btn" onclick="runFx('sparkle')">🦊 花火【假面剧场】</button>
+        <button class="fx-btn" onclick="runFx('marchIce')">❄️ 三月七【六相冰晶】</button>
+        <button class="fx-btn" onclick="runFx('samTransform')">🤖 流萤【变身萨姆】</button>
+        <button class="fx-btn" onclick="runFx('samFireSlash')">🔥 萨姆【强化火杀】</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>2. 银狼 Lv.999 Boss 开挂全家桶</h2>
+      <div class="btn-grid">
+        <button class="fx-btn" style="grid-column:1 / -1;" onclick="runFx('bossAwaken')">👾 银狼 Lv.999 觉醒入侵序列 (2.2s 终端 + 像素爆炸)</button>
+        <button class="fx-btn" onclick="runFx('bossHeal')">💚 [CHEAT] HP → MAX</button>
+        <button class="fx-btn" onclick="runFx('bossDraw')">🃏 [CHEAT] DRAW +3</button>
+        <button class="fx-btn" onclick="runFx('banHeart')">♥ 封号判定 · 红桃成功</button>
+        <button class="fx-btn" onclick="runFx('banSpade')">♠ 封号判定 · 豁免复活</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>3. 通用战斗 & 锦囊卡牌 VFX + SFX</h2>
+      <div class="btn-grid">
+        <button class="fx-btn" onclick="runFx('slash')">⚔️ 普通【杀】斩击</button>
+        <button class="fx-btn" onclick="runFx('slashBoost')">🔥 强化【酒杀】斩击</button>
+        <button class="fx-btn" onclick="runFx('dodge')">🛡️ 【闪】六角护盾</button>
+        <button class="fx-btn" onclick="runFx('heal')">🍑 【桃】治愈星光</button>
+        <button class="fx-btn" onclick="runFx('alcohol')">🍾 【酒/苏乐达】气泡</button>
+        <button class="fx-btn" onclick="runFx('wanjian')">🏹 【万箭齐发】18 光箭</button>
+        <button class="fx-btn" onclick="runFx('nanman')">🐘 【南蛮入侵】重踏</button>
+        <button class="fx-btn" onclick="runFx('duel')">⚡ 【决斗】青红对撞</button>
+        <button class="fx-btn" onclick="runFx('nullify')">🔰 【无懈可击】护盾</button>
+        <button class="fx-btn" onclick="runFx('strip')">💥 【过河拆桥】碎裂</button>
+        <button class="fx-btn" onclick="runFx('steal')">🐾 【顺手牵羊】猫尾</button>
+        <button class="fx-btn" onclick="runFx('taoyuan')">🌸 【桃园结义】星光绽放</button>
+        <button class="fx-btn" onclick="runFx('renwang')">🛡️ 【仁王盾】黑杀弹反</button>
+        <button class="fx-btn" onclick="runFx('heavyHit')">💥 重击微震闪白</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2>4. 独立 Web Audio 音效试听</h2>
+      <div class="btn-grid three">
+        <button class="fx-btn" onclick="runSfx('cardPlay')">🃏 cardPlay</button>
+        <button class="fx-btn" onclick="runSfx('drawCard')">📥 drawCard</button>
+        <button class="fx-btn" onclick="runSfx('hit')">💢 hit</button>
+        <button class="fx-btn" onclick="runSfx('equip')">⚙️ equip</button>
+        <button class="fx-btn" onclick="runSfx('turn')">🔔 turn</button>
+        <button class="fx-btn" onclick="runSfx('coinFlip')">🪙 coinFlip</button>
+        <button class="fx-btn" onclick="runSfx('win')">🏆 win</button>
+        <button class="fx-btn" onclick="runSfx('lose')">💔 lose</button>
+        <button class="fx-btn" onclick="runSfx('bossCheat')">🕹️ bossCheat</button>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script src="./ui/sfx.js?v=20261227v11"></script>
+<script src="./ui/vfx.js?v=20261227v11"></script>
+<script>
+(function () {
+  "use strict";
+  const tableEl = document.getElementById("partyTable");
+  const seatKafka = document.getElementById("seat-kafka");
+  const seatSw = document.getElementById("seat-sw");
+  const seatJy = document.getElementById("seat-jy");
+  const seatFlex = document.getElementById("seat-flex");
+  const seatHuman = document.getElementById("seat-human");
+  const lastCallEl = document.getElementById("lastCall");
+  const loopDot = document.getElementById("loopDot");
+  const loopState = document.getElementById("loopState");
+  const arenaHint = document.getElementById("arenaHint");
+
+  window.HSR_VFX.attach(tableEl);
+
+  let selectedTarget = seatSw;
+  let hypnoOn = false;
+  let duckOn = false;
+
+  document.querySelectorAll(".seat-card").forEach((card) => {
+    card.addEventListener("click", () => {
+      document.querySelectorAll(".seat-card").forEach((c) => c.classList.remove("target-selected"));
+      card.classList.add("target-selected");
+      selectedTarget = card;
+      arenaHint.textContent = "当前目标：" + card.dataset.seat + " · 点击任意座位角色卡切换技能目标";
+      window.HSR_SFX.cardPlay();
+    });
+  });
+
+  function setFlexHero(key, name, role) {
+    document.getElementById("flexName").textContent = name;
+    document.getElementById("flexRole").textContent = role;
+    const img = document.getElementById("flexImg");
+    img.style.display = "block";
+    img.src = "./chibis/" + key + "/idle.png";
+  }
+
+  function setSwBossSprite(isBoss) {
+    document.getElementById("swName").textContent = isBoss ? "银狼 LV.999" : "银狼";
+    document.getElementById("swRole").textContent = isBoss ? "BOSS" : "骇客";
+    const img = document.getElementById("swImg");
+    img.style.display = "block";
+    img.src = isBoss ? "./chibis/silverwolf_boss/idle.png" : "./chibis/silverwolf/idle.png";
+  }
+
+  function logCall(txt) {
+    lastCallEl.textContent = txt;
+  }
+
+  // Live idle/active monitor proving 0% CPU when idle
+  setInterval(() => {
+    const active = window.HSR_VFX.rafId !== null;
+    loopDot.classList.toggle("idle", !active);
+    loopState.textContent = active ? "RUNNING (60FPS)" : "IDLE (0% CPU)";
+  }, 140);
+
+  window.toggleHypnosis = function () {
+    hypnoOn = !hypnoOn;
+    window.HSR_VFX.setKafkaHypnosis(hypnoOn);
+    const b = document.getElementById("btnHypno");
+    b.classList.toggle("active-state", hypnoOn);
+    b.textContent = hypnoOn ? "👁 催眠色差模糊: ON" : "👁 催眠色差模糊: OFF";
+    if (hypnoOn) window.HSR_SFX.kafkaThreads();
+    logCall("setKafkaHypnosis(" + hypnoOn + ")");
+  };
+
+  window.runSfx = function (name) {
+    window.HSR_SFX.play(name);
+    logCall("HSR_SFX." + name + "()");
+  };
+
+  window.runFx = function (id) {
+    const V = window.HSR_VFX;
+    const S = window.HSR_SFX;
+    const tgt = selectedTarget || seatSw;
+
+    switch (id) {
+      case "coinWin":
+        setFlexHero("aventurine", "砂金", "赌徒");
+        S.coinFlip();
+        V.playAventurineCoin(true, "♥ 豪赌成功！+2牌");
+        setTimeout(() => S.coinWin(), 820);
+        logCall("playAventurineCoin(true)");
+        break;
+      case "coinFail":
+        setFlexHero("aventurine", "砂金", "赌徒");
+        S.coinFlip();
+        V.playAventurineCoin(false, "♠ 判定黑色");
+        setTimeout(() => S.coinFail(), 820);
+        logCall("playAventurineCoin(false)");
+        break;
+      case "baguaRed":
+        S.dodge();
+        V.playBaguaJudge(tgt, true);
+        logCall("playBaguaJudge(tgt, true)");
+        break;
+      case "baguaBlack":
+        S.coinFail();
+        V.playBaguaJudge(tgt, false);
+        logCall("playBaguaJudge(tgt, false)");
+        break;
+      case "kafkaThreads":
+        S.kafkaThreads();
+        V.playKafkaThreads(seatKafka, seatHuman, true);
+        logCall("playKafkaThreads(kafka, human, true)");
+        break;
+      case "swCube":
+        S.swCube();
+        V.playSilverWolfCube(tgt);
+        logCall("playSilverWolfCube(tgt)");
+        break;
+      case "jingyuan":
+        S.jingyuanThunder();
+        V.playJingYuanStrike(seatJy, tgt);
+        logCall("playJingYuanStrike(jy, tgt)");
+        break;
+      case "sparkle":
+        setFlexHero("sparkle", "花火", "假面愚者");
+        S.sparkleMagic();
+        V.playSparkleMagic(seatFlex, tgt);
+        logCall("playSparkleMagic(sparkle, tgt)");
+        break;
+      case "marchIce":
+        setFlexHero("march7th", "三月七", "列车组");
+        S.marchIce();
+        V.playMarchIce(seatFlex, seatHuman);
+        logCall("playMarchIce(march, human)");
+        break;
+      case "samTransform":
+        setFlexHero("firefly_sam", "萨姆", "星核猎手");
+        S.samTransform();
+        V.playFireflySamTransform(seatFlex);
+        logCall("playFireflySamTransform(sam)");
+        break;
+      case "samFireSlash":
+        setFlexHero("firefly_sam", "萨姆", "星核猎手");
+        S.slash(true);
+        V.playSamFireSlash(seatFlex, tgt);
+        setTimeout(() => S.hit(), 340);
+        logCall("playSamFireSlash(sam, tgt)");
+        break;
+      case "bossAwaken":
+        setSwBossSprite(true);
+        S.bossAwaken();
+        V.playSilverWolfBossAwaken(seatSw);
+        logCall("playSilverWolfBossAwaken(sw)");
+        break;
+      case "bossHeal":
+        setSwBossSprite(true);
+        S.bossCheat();
+        V.playBossCheatOverlay(seatSw, "heal");
+        logCall('playBossCheatOverlay(sw, "heal")');
+        break;
+      case "bossDraw":
+        setSwBossSprite(true);
+        S.bossCheat();
+        V.playBossCheatOverlay(seatSw, "draw");
+        logCall('playBossCheatOverlay(sw, "draw")');
+        break;
+      case "banHeart":
+        setSwBossSprite(true);
+        S.coinFlip();
+        V.playBossCheatOverlay(seatSw, "ban_judge", { isHeart: true });
+        setTimeout(() => S.win(), 820);
+        logCall('playBossCheatOverlay(sw, "ban_judge", {isHeart:true})');
+        break;
+      case "banSpade":
+        setSwBossSprite(true);
+        S.coinFlip();
+        V.playBossCheatOverlay(seatSw, "ban_judge", { isHeart: false });
+        setTimeout(() => S.bossCheat(), 820);
+        logCall('playBossCheatOverlay(sw, "ban_judge", {isHeart:false})');
+        break;
+      case "slash":
+        S.slash(false);
+        V.playSlashHit(tgt, false);
+        setTimeout(() => S.hit(), 80);
+        logCall("playSlashHit(tgt, false)");
+        break;
+      case "slashBoost":
+        S.slash(true);
+        V.playSlashHit(tgt, true);
+        setTimeout(() => S.hit(), 90);
+        logCall("playSlashHit(tgt, true)");
+        break;
+      case "dodge":
+        S.dodge();
+        V.playDodgeShield(tgt);
+        logCall("playDodgeShield(tgt)");
+        break;
+      case "heal":
+        S.heal();
+        V.playHealMotes(tgt);
+        logCall("playHealMotes(tgt)");
+        break;
+      case "alcohol":
+        S.equip();
+        V.playAlcoholAura(seatHuman);
+        logCall("playAlcoholAura(human)");
+        break;
+      case "wanjian":
+        S.wanjian();
+        V.playWanjianVolley();
+        logCall("playWanjianVolley()");
+        break;
+      case "nanman":
+        S.nanman();
+        V.playNanmanStampede();
+        logCall("playNanmanStampede()");
+        break;
+      case "duel":
+        S.slash(true);
+        V.playDuelClash();
+        logCall("playDuelClash()");
+        break;
+      case "nullify":
+        S.nullify();
+        V.playNullifyBarrier();
+        logCall("playNullifyBarrier()");
+        break;
+      case "strip":
+        S.hit();
+        V.playStripEffect(tgt, false);
+        logCall("playStripEffect(tgt, false)");
+        break;
+      case "steal":
+        S.drawCard();
+        V.playStripEffect(tgt, true);
+        logCall("playStripEffect(tgt, true)");
+        break;
+      case "taoyuan":
+        S.heal();
+        V.playTaoyuanBloom();
+        logCall("playTaoyuanBloom()");
+        break;
+      case "renwang":
+        S.dodge();
+        V.playRenwangDeflect(tgt);
+        logCall("playRenwangDeflect(tgt)");
+        break;
+      case "heavyHit":
+        S.slash(true);
+        V.playHeavyImpactFlash(tgt, tableEl);
+        setTimeout(() => S.hit(), 55);
+        logCall("playHeavyImpactFlash(tgt, tableEl)");
+        break;
+    }
+  };
+
+  // Top bar toggles
+  document.getElementById("btnAudio").addEventListener("click", function () {
+    const next = !window.HSR_SFX.isEnabled();
+    window.HSR_SFX.setEnabled(next);
+    this.textContent = next ? "🔊 音效: 开" : "🔇 音效: 关";
+    this.classList.toggle("off", !next);
+    this.classList.toggle("emerald", next);
+  });
+
+  document.getElementById("btnDuck").addEventListener("click", function () {
+    duckOn = !duckOn;
+    window.HSR_SFX.setVoiceDuck(duckOn);
+    this.textContent = duckOn ? "🎙️ 语音压低: 开 (28%)" : "🎙️ 语音压低: 关";
+    this.classList.toggle("off", !duckOn);
+    this.classList.toggle("pink", duckOn);
+  });
+
+  document.getElementById("btnTheme").addEventListener("click", function () {
+    const boss = document.body.classList.toggle("boss-arena-mode");
+    setSwBossSprite(boss);
+    this.textContent = boss ? "☀️ 亮紫派对桌面" : "🌙 暗紫 Boss 桌面";
+  });
+
+  let demoRunning = false;
+  document.getElementById("btnDemo").addEventListener("click", function () {
+    if (demoRunning) return;
+    demoRunning = true;
+    const seq = [
+      ["coinWin", 1900],
+      ["kafkaThreads", 1550],
+      ["swCube", 1450],
+      ["jingyuan", 1650],
+      ["sparkle", 1500],
+      ["marchIce", 1550],
+      ["samTransform", 1550],
+      ["samFireSlash", 1300],
+      ["wanjian", 1350],
+      ["bossAwaken", 2300]
+    ];
+    let offset = 0;
+    seq.forEach(([fx, wait]) => {
+      setTimeout(() => window.runFx(fx), offset);
+      offset += wait;
+    });
+    setTimeout(() => { demoRunning = false; }, offset + 200);
+  });
+})();
+</script>
+</body>
+</html>

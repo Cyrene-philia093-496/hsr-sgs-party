@@ -1,0 +1,2640 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>星穹声优台 · 7角色纯本地 GPT-SoVITS 语音 &amp; BGM 混音鉴赏室</title>
+<style>
+  :root {
+    --bg1: #d4d3fb;
+    --bg2: #c6c4f6;
+    --ink: #272252;
+    --muted: #615c94;
+    --accent: #5e58dc;
+    --accent-hi: #7c74f5;
+    --accent-soft: #eef0ff;
+    --border: rgba(128, 126, 214, 0.38);
+    --glass: rgba(255, 255, 255, 0.90);
+    --glass-strong: rgba(255, 255, 255, 0.96);
+    --shadow-lg: 0 14px 36px rgba(48, 42, 120, 0.12);
+    --shadow-sm: 0 4px 14px rgba(64, 56, 156, 0.10);
+    --emerald: #0f9d6b;
+    --amber: #d97706;
+    --rose: #e11d74;
+    --cyan: #0891b2;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: "Microsoft YaHei", "PingFang SC", system-ui, -apple-system, sans-serif;
+    min-height: 100vh;
+    color: var(--ink);
+    background-color: var(--bg1);
+    background-image:
+      radial-gradient(ellipse at 16% 8%, rgba(255, 255, 255, 0.42) 0%, transparent 46%),
+      radial-gradient(ellipse at 86% 18%, rgba(214, 216, 255, 0.50) 0%, transparent 48%),
+      linear-gradient(45deg, rgba(255, 255, 255, 0.22) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.22) 75%),
+      linear-gradient(45deg, rgba(255, 255, 255, 0.22) 25%, transparent 25%, transparent 75%, rgba(255, 255, 255, 0.22) 75%);
+    background-size: 100% 100%, 100% 100%, 96px 96px, 96px 96px;
+    background-position: 0 0, 0 0, 0 0, 48px 48px;
+    padding: 20px 22px 60px;
+    line-height: 1.5;
+  }
+
+  .shell {
+    max-width: 1340px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  /* ==================== TOPBAR ==================== */
+  .topbar {
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1.5px solid var(--border);
+    border-radius: 18px;
+    padding: 15px 22px;
+    box-shadow: var(--shadow-lg);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+  }
+
+  .title-wrap {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .title-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .topbar h1 {
+    font-size: 19px;
+    font-weight: 900;
+    letter-spacing: 0.3px;
+    color: var(--ink);
+  }
+
+  .title-sub {
+    font-size: 12.5px;
+    color: var(--muted);
+    font-weight: 500;
+  }
+
+  .health-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 3px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    border: 1px solid rgba(94, 88, 220, 0.26);
+    background: #eef0ff;
+    color: var(--accent);
+    cursor: pointer;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.2s ease;
+    user-select: none;
+  }
+  .health-pill:hover { transform: translateY(-1px); box-shadow: 0 3px 10px rgba(94, 88, 220, 0.18); }
+  .health-pill .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: currentColor;
+    flex-shrink: 0;
+  }
+  .health-pill.ready {
+    background: #e6f9f0;
+    color: #0f7a50;
+    border-color: rgba(15, 122, 80, 0.28);
+  }
+  .health-pill.ready .dot {
+    box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55);
+    animation: pulseDot 2.2s ease-out infinite;
+  }
+  .health-pill.offline {
+    background: #fff1f2;
+    color: #be123c;
+    border-color: rgba(190, 18, 60, 0.28);
+  }
+
+  @keyframes pulseDot {
+    0% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.55); }
+    70% { box-shadow: 0 0 0 7px rgba(16, 185, 129, 0); }
+    100% { box-shadow: 0 0 0 0 rgba(16, 185, 129, 0); }
+  }
+
+  .top-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 12.5px;
+    font-weight: 800;
+    text-decoration: none;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.92);
+    border: 1.5px solid var(--border);
+    transition: all 0.16s ease;
+  }
+  .nav-pill:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(94, 88, 220, 0.16);
+  }
+  .nav-pill.back-btn {
+    background: linear-gradient(135deg, #645ee6 0%, #5049ce 100%);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(94, 88, 220, 0.28);
+  }
+  .nav-pill.back-btn:hover {
+    color: #fff;
+    filter: brightness(1.06);
+    box-shadow: 0 6px 18px rgba(94, 88, 220, 0.36);
+  }
+
+  /* ==================== SECTION SHELLS ==================== */
+  .glass-panel {
+    background: var(--glass);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1.5px solid var(--border);
+    border-radius: 22px;
+    padding: 20px 22px 22px;
+    box-shadow: var(--shadow-lg);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .section-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .section-title {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-size: 16px;
+    font-weight: 900;
+    color: #2c2564;
+  }
+
+  .section-bar {
+    width: 5px;
+    height: 19px;
+    border-radius: 99px;
+    background: linear-gradient(180deg, #837df7 0%, #5e58dc 100%);
+  }
+  .section-bar.pink { background: linear-gradient(180deg, #f472b6 0%, #db2777 100%); }
+  .section-bar.cyan { background: linear-gradient(180deg, #38bdf8 0%, #5e58dc 100%); }
+
+  .section-meta {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    background: var(--accent-soft);
+    border: 1px solid rgba(94, 88, 220, 0.18);
+    padding: 4px 11px;
+    border-radius: 999px;
+  }
+
+  /* ==================== SECTION 1: CUSTOM LIVE TTS STAGE ==================== */
+  .stage-grid {
+    display: grid;
+    grid-template-columns: minmax(360px, 1.02fr) minmax(0, 1.18fr);
+    gap: 20px;
+    align-items: stretch;
+  }
+
+  @media (max-width: 980px) {
+    .stage-grid { grid-template-columns: 1fr; }
+  }
+
+  .live-stage-box {
+    position: relative;
+    border-radius: 18px;
+    padding: 18px 18px 16px;
+    min-height: 248px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    overflow: hidden;
+    border: 1.5px solid rgba(132, 126, 232, 0.55);
+    background:
+      radial-gradient(circle at 22% 48%, rgba(165, 160, 255, 0.34) 0%, transparent 52%),
+      radial-gradient(circle at 86% 18%, rgba(255, 255, 255, 0.18) 0%, transparent 40%),
+      linear-gradient(148deg, #30296e 0%, #41388f 48%, #2a2460 100%);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28), 0 12px 28px rgba(45, 38, 114, 0.24);
+    transition: background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease;
+  }
+
+  .live-stage-box.theme-boss {
+    border-color: rgba(232, 121, 249, 0.62);
+    background:
+      radial-gradient(circle at 22% 48%, rgba(217, 70, 239, 0.34) 0%, transparent 52%),
+      radial-gradient(circle at 85% 20%, rgba(34, 211, 238, 0.22) 0%, transparent 42%),
+      linear-gradient(148deg, #210f42 0%, #31155c 50%, #170a30 100%);
+    box-shadow: inset 0 1px 0 rgba(245, 208, 254, 0.25), 0 12px 30px rgba(134, 25, 143, 0.28);
+  }
+
+  .live-stage-box.theme-sam {
+    border-color: rgba(52, 211, 153, 0.58);
+    background:
+      radial-gradient(circle at 22% 48%, rgba(16, 185, 129, 0.34) 0%, transparent 52%),
+      radial-gradient(circle at 86% 22%, rgba(251, 191, 36, 0.22) 0%, transparent 42%),
+      linear-gradient(148deg, #102b36 0%, #16404a 52%, #0e212e 100%);
+    box-shadow: inset 0 1px 0 rgba(167, 243, 208, 0.25), 0 12px 30px rgba(6, 95, 70, 0.26);
+  }
+
+  .live-stage-box.is-speaking {
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.36),
+      0 0 0 3px rgba(124, 116, 245, 0.30),
+      0 14px 34px rgba(72, 62, 180, 0.32);
+  }
+  .live-stage-box.theme-boss.is-speaking {
+    box-shadow:
+      inset 0 1px 0 rgba(245, 208, 254, 0.36),
+      0 0 0 3px rgba(232, 121, 249, 0.36),
+      0 14px 34px rgba(192, 38, 211, 0.36);
+  }
+  .live-stage-box.theme-sam.is-speaking {
+    box-shadow:
+      inset 0 1px 0 rgba(167, 243, 208, 0.36),
+      0 0 0 3px rgba(52, 211, 153, 0.36),
+      0 14px 34px rgba(16, 185, 129, 0.34);
+  }
+
+  /* Subtle HSR geometric background pattern on stage */
+  .stage-geo {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.22;
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.14) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.14) 1px, transparent 1px);
+    background-size: 28px 28px;
+    mask-image: radial-gradient(circle at 26% 52%, #000 10%, transparent 74%);
+    -webkit-mask-image: radial-gradient(circle at 26% 52%, #000 10%, transparent 74%);
+  }
+
+  .stage-ring {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    width: 170px;
+    height: 170px;
+    transform: translateY(-50%);
+    border-radius: 50%;
+    border: 1px dashed rgba(224, 226, 255, 0.32);
+    pointer-events: none;
+    animation: slowOrbit 28s linear infinite;
+  }
+  .stage-ring::after {
+    content: "";
+    position: absolute;
+    top: -4px;
+    left: 50%;
+    width: 7px;
+    height: 7px;
+    margin-left: -3.5px;
+    background: #fde68a;
+    transform: rotate(45deg);
+    box-shadow: 0 0 10px rgba(253, 230, 138, 0.9);
+  }
+
+  @keyframes slowOrbit {
+    from { transform: translateY(-50%) rotate(0deg); }
+    to { transform: translateY(-50%) rotate(360deg); }
+  }
+
+  .stage-portrait-col {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    width: 168px;
+  }
+
+  .stage-chibi-frame {
+    position: relative;
+    width: 156px;
+    height: 156px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+  }
+
+  .stage-chibi-img {
+    width: 156px;
+    height: 156px;
+    object-fit: contain;
+    user-select: none;
+    pointer-events: none;
+    transform-origin: 50% 94%;
+    animation: chibiBreathe 2.8s ease-in-out infinite;
+    filter: drop-shadow(0 8px 14px rgba(15, 11, 48, 0.42));
+    will-change: transform;
+  }
+  .live-stage-box.is-speaking .stage-chibi-img {
+    animation: none;
+  }
+
+  @keyframes chibiBreathe {
+    0%, 100% { transform: translateY(0) scaleY(1); }
+    50% { transform: translateY(-3px) scaleY(1.018); }
+  }
+
+  .stage-floor-glow {
+    width: 112px;
+    height: 12px;
+    margin-top: -6px;
+    border-radius: 50%;
+    background: radial-gradient(ellipse at center, rgba(208, 210, 255, 0.52) 0%, transparent 72%);
+  }
+
+  .rms-bar-wrap {
+    margin-top: 8px;
+    width: 132px;
+    height: 6px;
+    border-radius: 99px;
+    background: rgba(255, 255, 255, 0.16);
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .rms-bar-fill {
+    width: 0%;
+    height: 100%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, #93c5fd 0%, #c4b5fd 55%, #fde68a 100%);
+    transition: width 0.05s linear;
+  }
+  .live-stage-box.theme-boss .rms-bar-fill {
+    background: linear-gradient(90deg, #22d3ee 0%, #e879f9 100%);
+  }
+  .live-stage-box.theme-sam .rms-bar-fill {
+    background: linear-gradient(90deg, #34d399 0%, #fbbf24 100%);
+  }
+
+  /* Glowing HSR Speech Bubble right beside the character */
+  .stage-bubble {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    min-width: 0;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1.5px solid rgba(196, 198, 255, 0.85);
+    border-radius: 16px;
+    padding: 13px 15px 12px;
+    box-shadow: 0 8px 24px rgba(18, 14, 62, 0.24), 0 0 22px rgba(167, 162, 255, 0.24);
+    transition: box-shadow 0.25s ease, border-color 0.25s ease;
+  }
+  .stage-bubble::before {
+    content: "";
+    position: absolute;
+    left: -9px;
+    top: 42%;
+    width: 16px;
+    height: 16px;
+    background: rgba(255, 255, 255, 0.95);
+    border-left: 1.5px solid rgba(196, 198, 255, 0.85);
+    border-bottom: 1.5px solid rgba(196, 198, 255, 0.85);
+    transform: rotate(45deg);
+    border-radius: 2px;
+  }
+  .live-stage-box.is-speaking .stage-bubble {
+    border-color: #a5b4fc;
+    box-shadow: 0 10px 28px rgba(18, 14, 62, 0.28), 0 0 26px rgba(165, 180, 252, 0.56);
+  }
+  .live-stage-box.theme-boss.is-speaking .stage-bubble {
+    border-color: #f0abfc;
+    box-shadow: 0 10px 28px rgba(40, 10, 62, 0.34), 0 0 28px rgba(232, 121, 249, 0.55);
+  }
+  .live-stage-box.theme-sam.is-speaking .stage-bubble {
+    border-color: #6ee7b7;
+    box-shadow: 0 10px 28px rgba(6, 52, 46, 0.34), 0 0 28px rgba(52, 211, 153, 0.52);
+  }
+
+  @media (max-width: 580px) {
+    .live-stage-box { flex-direction: column; text-align: center; }
+    .stage-bubble::before { display: none; }
+    .stage-ring { left: 50%; top: 96px; transform: translate(-50%, -50%); }
+  }
+
+  .bubble-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 7px;
+  }
+  .bubble-speaker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13.5px;
+    font-weight: 900;
+    color: var(--ink);
+  }
+  .bubble-tag {
+    font-size: 10.5px;
+    font-weight: 800;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: #eef0ff;
+    color: var(--accent);
+  }
+  .bubble-tag.sam { background: #d1fae5; color: #047857; }
+  .bubble-tag.boss { background: #fae8ff; color: #a21caf; }
+
+  .wave-bars {
+    display: inline-flex;
+    align-items: flex-end;
+    gap: 2.5px;
+    height: 14px;
+    opacity: 0.25;
+    transition: opacity 0.2s ease;
+  }
+  .wave-bars span {
+    width: 3px;
+    height: 5px;
+    border-radius: 99px;
+    background: var(--accent);
+  }
+  .live-stage-box.is-speaking .wave-bars { opacity: 1; }
+  .live-stage-box.is-speaking .wave-bars span {
+    animation: miniEq 0.52s ease-in-out infinite alternate;
+  }
+  .live-stage-box.is-speaking .wave-bars span:nth-child(2) { animation-delay: 0.14s; }
+  .live-stage-box.is-speaking .wave-bars span:nth-child(3) { animation-delay: 0.28s; }
+  .live-stage-box.is-speaking .wave-bars span:nth-child(4) { animation-delay: 0.08s; }
+
+  @keyframes miniEq {
+    from { height: 4px; }
+    to { height: 14px; }
+  }
+
+  .bubble-text {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #2c275a;
+    line-height: 1.55;
+    min-height: 62px;
+    word-break: break-word;
+  }
+
+  .bubble-foot {
+    margin-top: 9px;
+    padding-top: 7px;
+    border-top: 1px dashed rgba(128, 126, 214, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 11.5px;
+    font-weight: 700;
+    color: var(--muted);
+  }
+  .bubble-status.live { color: var(--accent); }
+  .bubble-status.loading { color: var(--amber); }
+  .bubble-status.err { color: var(--rose); }
+
+  /* Right side controls */
+  .stage-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    justify-content: space-between;
+  }
+
+  .ctrl-label {
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 6px;
+  }
+
+  .persona-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 7px;
+  }
+
+  .persona-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 11px 5px 6px;
+    border-radius: 999px;
+    border: 1.5px solid rgba(128, 126, 214, 0.30);
+    background: rgba(255, 255, 255, 0.88);
+    color: var(--ink);
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.16s ease;
+  }
+  .persona-pill img {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #eceeff;
+    border: 1px solid rgba(128, 126, 214, 0.28);
+  }
+  .persona-pill:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+    background: #fff;
+  }
+  .persona-pill.active {
+    background: linear-gradient(135deg, #6b64ee 0%, #554fd4 100%);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(94, 88, 220, 0.34);
+  }
+  .persona-pill.active.boss-pill {
+    background: linear-gradient(135deg, #c026d3 0%, #6d28d9 100%);
+    box-shadow: 0 4px 14px rgba(192, 38, 211, 0.34);
+  }
+  .persona-pill.active.sam-pill {
+    background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+    box-shadow: 0 4px 14px rgba(16, 185, 129, 0.32);
+  }
+  .persona-pill .mini-badge {
+    font-size: 10px;
+    padding: 1px 5px;
+    border-radius: 999px;
+    background: rgba(94, 88, 220, 0.12);
+    color: var(--accent);
+  }
+  .persona-pill.active .mini-badge {
+    background: rgba(255, 255, 255, 0.22);
+    color: #fff;
+  }
+
+  .tts-input-box {
+    position: relative;
+  }
+  .tts-textarea {
+    width: 100%;
+    resize: none;
+    border-radius: 14px;
+    border: 1.5px solid rgba(128, 126, 214, 0.42);
+    background: rgba(255, 255, 255, 0.96);
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 600;
+    line-height: 1.55;
+    padding: 11px 14px 26px;
+    outline: none;
+    transition: border-color 0.18s ease, box-shadow 0.18s ease;
+  }
+  .tts-textarea:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(94, 88, 220, 0.16);
+  }
+  .char-counter {
+    position: absolute;
+    right: 12px;
+    bottom: 8px;
+    font-size: 11px;
+    font-weight: 700;
+    color: #827db3;
+    pointer-events: none;
+  }
+
+  .action-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+
+  .main-btns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-primary {
+    border: none;
+    border-radius: 999px;
+    padding: 10px 20px;
+    font-family: inherit;
+    font-size: 13.5px;
+    font-weight: 900;
+    color: #fff;
+    background: linear-gradient(135deg, #6e67f3 0%, #534cd2 100%);
+    box-shadow: 0 6px 18px rgba(94, 88, 220, 0.34);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: transform 0.14s ease, box-shadow 0.16s ease, filter 0.16s ease;
+  }
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    filter: brightness(1.05);
+    box-shadow: 0 8px 22px rgba(94, 88, 220, 0.42);
+  }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-primary.busy {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+    box-shadow: 0 6px 18px rgba(217, 119, 6, 0.32);
+  }
+
+  .btn-stop {
+    border: 1.5px solid rgba(128, 126, 214, 0.40);
+    border-radius: 999px;
+    padding: 9px 15px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    color: var(--ink);
+    background: rgba(255, 255, 255, 0.92);
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    transition: all 0.15s ease;
+  }
+  .btn-stop:hover {
+    border-color: var(--rose);
+    color: var(--rose);
+    background: #fff5f8;
+  }
+  .btn-stop.active-stop {
+    border-color: rgba(225, 29, 116, 0.48);
+    background: #fff0f6;
+    color: #be123c;
+  }
+
+  .preset-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 6px;
+  }
+  .preset-label {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--muted);
+    margin-right: 2px;
+  }
+  .preset-chip {
+    border: 1px solid rgba(94, 88, 220, 0.28);
+    background: #f2f3ff;
+    color: #423c8a;
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .preset-chip:hover {
+    background: var(--accent);
+    color: #fff;
+    border-color: transparent;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(94, 88, 220, 0.26);
+  }
+
+  /* ==================== SECTION 2: 7 CHARACTER VOICE GALLERY ==================== */
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(372px, 1fr));
+    gap: 16px;
+  }
+
+  @media (max-width: 460px) {
+    .gallery-grid { grid-template-columns: 1fr; }
+  }
+
+  .char-card {
+    background: rgba(255, 255, 255, 0.92);
+    border: 1.5px solid rgba(132, 130, 218, 0.34);
+    border-radius: 18px;
+    padding: 14px 15px 15px;
+    box-shadow: var(--shadow-sm);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+    transition: transform 0.18s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    position: relative;
+  }
+  .char-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 24px rgba(58, 52, 146, 0.14);
+  }
+  .char-card.is-playing {
+    border-color: var(--card-accent, var(--accent));
+    box-shadow: 0 0 0 3px rgba(94, 88, 220, 0.16), 0 12px 26px rgba(58, 52, 146, 0.18);
+  }
+  .char-card.sam-active {
+    border-color: #10b981;
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.20), 0 12px 26px rgba(6, 95, 70, 0.18);
+  }
+
+  .char-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .char-avatar-box {
+    width: 74px;
+    height: 74px;
+    border-radius: 16px;
+    flex-shrink: 0;
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    cursor: pointer;
+    background:
+      radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.78) 0%, transparent 70%),
+      linear-gradient(145deg, #e7e8ff 0%, #d4d3fb 100%);
+    border: 1.5px solid rgba(128, 126, 214, 0.36);
+    overflow: visible;
+    transition: background 0.25s ease, border-color 0.25s ease;
+  }
+  .char-card.sam-active .char-avatar-box {
+    background:
+      radial-gradient(circle at 50% 42%, rgba(167, 243, 208, 0.72) 0%, transparent 72%),
+      linear-gradient(145deg, #164e52 0%, #0f2c38 100%);
+    border-color: #34d399;
+  }
+
+  .char-avatar-img {
+    width: 74px;
+    height: 74px;
+    object-fit: contain;
+    transform-origin: 50% 94%;
+    filter: drop-shadow(0 4px 6px rgba(48, 42, 120, 0.22));
+    pointer-events: none;
+    user-select: none;
+    will-change: transform;
+  }
+
+  .char-info {
+    flex: 1;
+    min-width: 0;
+  }
+  .char-name-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 4px;
+  }
+  .char-name {
+    font-size: 15.5px;
+    font-weight: 900;
+    color: var(--ink);
+  }
+  .persona-tag {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: var(--tag-bg, #eef0ff);
+    color: var(--tag-fg, var(--accent));
+    border: 1px solid rgba(94, 88, 220, 0.15);
+  }
+  .char-sub {
+    font-size: 11.5px;
+    color: var(--muted);
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .focus-btn {
+    border: none;
+    background: transparent;
+    color: var(--accent);
+    font-family: inherit;
+    font-size: 11px;
+    font-weight: 800;
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 6px;
+  }
+  .focus-btn:hover { background: #eef0ff; }
+
+  .line-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+
+  .line-btn {
+    width: 100%;
+    text-align: left;
+    border: 1px solid rgba(132, 130, 218, 0.26);
+    background: #f8f8ff;
+    color: #322c66;
+    border-radius: 12px;
+    padding: 8px 11px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 600;
+    line-height: 1.45;
+    cursor: pointer;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    transition: all 0.15s ease;
+  }
+  .line-btn:hover {
+    background: #eef0ff;
+    border-color: rgba(94, 88, 220, 0.45);
+    color: var(--ink);
+  }
+  .line-btn.active {
+    background: linear-gradient(135deg, #655ee9 0%, #514ad0 100%);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 5px 15px rgba(94, 88, 220, 0.30);
+  }
+  .line-btn.sam-line:hover {
+    background: #ecfdf5;
+    border-color: rgba(16, 185, 129, 0.45);
+  }
+  .line-btn.sam-line.active {
+    background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+    box-shadow: 0 5px 15px rgba(16, 185, 129, 0.32);
+  }
+
+  .line-play-badge {
+    flex-shrink: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 24px;
+    height: 22px;
+    padding: 0 6px;
+    border-radius: 999px;
+    background: rgba(94, 88, 220, 0.12);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 900;
+    margin-top: 1px;
+  }
+  .line-btn.active .line-play-badge {
+    background: rgba(255, 255, 255, 0.24);
+    color: #fff;
+    padding: 0 8px;
+  }
+  .line-text-wrap {
+    flex: 1;
+    min-width: 0;
+  }
+  .mode-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    font-size: 10.5px;
+    font-weight: 900;
+    padding: 1px 6px;
+    border-radius: 999px;
+    margin-right: 5px;
+    vertical-align: 1px;
+  }
+  .mode-badge.normal {
+    background: #e0f2fe;
+    color: #0369a1;
+  }
+  .mode-badge.sam {
+    background: #d1fae5;
+    color: #047857;
+  }
+  .line-btn.active .mode-badge {
+    background: rgba(255, 255, 255, 0.24);
+    color: #fff;
+  }
+
+  /* ==================== SECTION 3: BGM & SFX MIXER ==================== */
+  .mixer-panel {
+    transition: border-color 0.3s ease, box-shadow 0.3s ease;
+  }
+  .mixer-panel.boss-active {
+    border-color: rgba(192, 38, 211, 0.45);
+    box-shadow: 0 14px 36px rgba(109, 40, 217, 0.16);
+  }
+
+  .mixer-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    margin-bottom: 14px;
+  }
+
+  .bgm-btns {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 9px;
+  }
+
+  .bgm-btn {
+    border: 1.5px solid rgba(128, 126, 214, 0.38);
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--ink);
+    border-radius: 14px;
+    padding: 9px 15px;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    transition: all 0.18s ease;
+  }
+  .bgm-btn:hover {
+    border-color: var(--accent);
+    transform: translateY(-1px);
+    box-shadow: 0 5px 14px rgba(94, 88, 220, 0.16);
+  }
+  .bgm-btn.active-lounge {
+    background: linear-gradient(135deg, #6b64ee 0%, #5049cc 100%);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 6px 18px rgba(94, 88, 220, 0.34);
+  }
+  .bgm-btn.active-boss {
+    background: linear-gradient(135deg, #0ea5e9 0%, #7c3aed 55%, #db2777 100%);
+    border-color: transparent;
+    color: #fff;
+    box-shadow: 0 6px 20px rgba(147, 51, 234, 0.38);
+  }
+  .bgm-btn.stop-btn:hover {
+    border-color: var(--rose);
+    color: var(--rose);
+    background: #fff5f8;
+  }
+
+  .mixer-telemetry {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .vol-control {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    background: #f3f4ff;
+    border: 1px solid rgba(128, 126, 214, 0.28);
+    border-radius: 999px;
+    padding: 6px 13px;
+    font-size: 12px;
+    font-weight: 800;
+    color: #3c367c;
+  }
+  .vol-slider {
+    width: 112px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  .vol-val {
+    min-width: 34px;
+    text-align: right;
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .duck-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 13px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 800;
+    background: #f4f4fb;
+    border: 1px solid rgba(128, 126, 214, 0.26);
+    color: var(--muted);
+    transition: all 0.22s ease;
+  }
+  .duck-pill .duck-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #a5a2cf;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+  }
+  .duck-pill.ducking {
+    background: #fef3c7;
+    border-color: rgba(217, 119, 6, 0.45);
+    color: #b45309;
+    box-shadow: 0 4px 14px rgba(245, 158, 11, 0.24);
+  }
+  .duck-pill.ducking .duck-dot {
+    background: #f59e0b;
+    box-shadow: 0 0 0 4px rgba(245, 158, 11, 0.25);
+  }
+
+  /* Canvas 2D Equalizer Console */
+  .eq-shell {
+    position: relative;
+    height: 116px;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1.5px solid rgba(118, 112, 224, 0.45);
+    background: linear-gradient(160deg, #211c54 0%, #2d266c 55%, #1c1846 100%);
+    box-shadow: inset 0 2px 14px rgba(10, 8, 36, 0.42);
+    margin-bottom: 16px;
+    transition: border-color 0.3s ease, background 0.3s ease;
+  }
+  .mixer-panel.boss-active .eq-shell {
+    border-color: rgba(232, 121, 249, 0.55);
+    background: linear-gradient(160deg, #160a33 0%, #24104c 55%, #110828 100%);
+  }
+
+  #eqCanvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .eq-hud {
+    position: absolute;
+    top: 9px;
+    left: 13px;
+    right: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    pointer-events: none;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.6px;
+    color: rgba(224, 227, 255, 0.82);
+  }
+  .eq-hud-tag {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.10);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+  }
+  .eq-hud-duck {
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgba(245, 158, 11, 0.24);
+    border: 1px solid rgba(251, 191, 36, 0.50);
+    color: #fde68a;
+    opacity: 0;
+    transform: translateY(-2px);
+    transition: opacity 0.2s ease, transform 0.2s ease;
+  }
+  .eq-hud-duck.show {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  /* Compact SFX Soundboard Row */
+  .sfx-row-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 9px;
+  }
+  .sfx-row-title {
+    font-size: 13px;
+    font-weight: 900;
+    color: #362f78;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .sfx-row-hint {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+
+  .sfx-grid {
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    gap: 8px;
+  }
+  @media (max-width: 1020px) {
+    .sfx-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
+  @media (max-width: 520px) {
+    .sfx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  .sfx-pad {
+    border: 1.5px solid rgba(128, 126, 214, 0.30);
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--ink);
+    border-radius: 13px;
+    padding: 10px 8px;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    transition: transform 0.12s ease, border-color 0.16s ease, box-shadow 0.16s ease, background 0.16s ease;
+  }
+  .sfx-pad .ico { font-size: 18px; line-height: 1; }
+  .sfx-pad:hover {
+    border-color: var(--accent);
+    background: #f5f6ff;
+    transform: translateY(-2px);
+    box-shadow: 0 5px 14px rgba(94, 88, 220, 0.16);
+  }
+  .sfx-pad:active, .sfx-pad.fired {
+    transform: scale(0.96);
+    border-color: var(--accent);
+    background: linear-gradient(135deg, #6b64ee 0%, #554fd4 100%);
+    color: #fff;
+    box-shadow: 0 0 0 3px rgba(94, 88, 220, 0.24);
+  }
+
+  .studio-footer {
+    text-align: center;
+    font-size: 12px;
+    font-weight: 600;
+    color: #5b558e;
+    opacity: 0.85;
+    padding-top: 4px;
+  }
+</style>
+</head>
+<body>
+<div class="shell">
+  <!-- ==================== TOPBAR ==================== -->
+  <header class="topbar">
+    <div class="title-wrap">
+      <div class="title-row">
+        <h1>🎙️ 星穹声优台 · 7角色纯本地 GPT-SoVITS 语音 &amp; BGM 混音鉴赏室</h1>
+        <button type="button" class="health-pill" id="ttsHealthPill" title="点击刷新 /api/meta TTS 健康状态">
+          <span class="dot"></span>
+          <span id="ttsHealthText">检测语音引擎...</span>
+        </button>
+      </div>
+      <p class="title-sub">100% 纯本地运行 · 零外部 CDN 依赖 · Web Audio RMS 实时口型同步 &amp; 语音自动闪避混音</p>
+    </div>
+    <nav class="top-nav">
+      <a class="nav-pill" href="/assets/cards_preview.html">🃏 牌面图鉴</a>
+      <a class="nav-pill" href="/assets/vfx_preview.html">✨ 特效台</a>
+      <a class="nav-pill" href="/assets/chibi_preview.html">🎭 立绘台</a>
+      <a class="nav-pill back-btn" href="/">← 返回牌桌</a>
+    </nav>
+  </header>
+
+  <!-- ==================== SECTION 1: CUSTOM LIVE TTS STAGE ==================== -->
+  <section class="glass-panel">
+    <div class="section-head">
+      <div class="section-title">
+        <span class="section-bar"></span>
+        <span>✨ 自定义台词实时试音机（Custom Live TTS Stage）</span>
+      </div>
+      <span class="section-meta" id="stageMetaPill">当前人设：银狼 · 默认声线</span>
+    </div>
+
+    <div class="stage-grid">
+      <!-- Left: Large Animated Q-Chibi Stage -->
+      <div class="live-stage-box" id="liveStageBox">
+        <div class="stage-geo"></div>
+        <div class="stage-ring"></div>
+
+        <div class="stage-portrait-col">
+          <div class="stage-chibi-frame">
+            <img id="stageChibi" class="stage-chibi-img" src="/assets/chibis/silverwolf/idle.png" alt="当前角色立绘" />
+          </div>
+          <div class="stage-floor-glow"></div>
+          <div class="rms-bar-wrap" title="实时 Web Audio RMS 语音响度">
+            <div class="rms-bar-fill" id="stageRmsFill"></div>
+          </div>
+        </div>
+
+        <div class="stage-bubble">
+          <div class="bubble-head">
+            <div class="bubble-speaker">
+              <span id="bubbleName">银狼</span>
+              <span class="bubble-tag" id="bubbleTag">默认声线</span>
+            </div>
+            <div class="wave-bars" aria-hidden="true">
+              <span></span><span></span><span></span><span></span>
+            </div>
+          </div>
+          <div class="bubble-text" id="bubbleText">哟，早安开拓者！昨晚把星穹三国杀全套牌面、技能特效和语音都打磨完毕了，快来开一局验收吧。</div>
+          <div class="bubble-foot">
+            <span class="bubble-status" id="bubbleStatus">✨ 待机中 · 自然眨眼</span>
+            <span id="bubbleSyncMode">RMS 口型就绪</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Persona Selector & TTS Form -->
+      <div class="stage-controls">
+        <div>
+          <div class="ctrl-label">
+            <span>🎭 选择舞台人设（9 组外观 / 8 组 GPT-SoVITS 声线）</span>
+            <span>点击即刻切换舞台</span>
+          </div>
+          <div class="persona-pills" id="personaPills"></div>
+        </div>
+
+        <div class="tts-input-box">
+          <div class="ctrl-label">
+            <span>💬 自定义合成台词</span>
+            <span>Ctrl + Enter 快速试听</span>
+          </div>
+          <textarea id="ttsInput" class="tts-textarea" rows="3" maxlength="100" placeholder="输入想让星穹伙伴亲口念出的台词（最多100字）...">哟，早安开拓者！昨晚把星穹三国杀全套牌面、技能特效和语音都打磨完毕了，快来开一局验收吧。</textarea>
+          <span class="char-counter" id="charCounter">45 / 100</span>
+        </div>
+
+        <div class="action-row">
+          <div class="main-btns">
+            <button type="button" class="btn-primary" id="btnSpeak">🔊 立即合成播放</button>
+            <button type="button" class="btn-stop" id="btnStop">⏹ 停止</button>
+          </div>
+          <div class="preset-group">
+            <span class="preset-label">快捷台词：</span>
+            <button type="button" class="preset-chip" data-preset="morning">🌅 早安彩蛋</button>
+            <button type="button" class="preset-chip" data-preset="taunt">🎮 开黑挑衅</button>
+            <button type="button" class="preset-chip" data-preset="rescue">🍑 神级救场</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== SECTION 2: 9-CARD VOICE GALLERY ==================== -->
+  <section class="glass-panel">
+    <div class="section-head">
+      <div class="section-title">
+        <span class="section-bar pink"></span>
+        <span>🎭 全明星情景台词墙（9 组专场 · 7 角色 8 声线）</span>
+      </div>
+      <span class="section-meta">点击任意台词 · 卡片头像与上方主舞台双联动口型同步</span>
+    </div>
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </section>
+
+  <!-- ==================== SECTION 3: BGM & SFX LIVE MIXER ==================== -->
+  <section class="glass-panel mixer-panel" id="mixerPanel">
+    <div class="section-head">
+      <div class="section-title">
+        <span class="section-bar cyan"></span>
+        <span>🎼 纯本地程序化 BGM &amp; 音效混音台（Web Audio Live Mixer）</span>
+      </div>
+      <span class="section-meta">零外部音频样本 · 实时 DSP 合成 · 暂停 0% CPU</span>
+    </div>
+
+    <div class="mixer-top">
+      <div class="bgm-btns">
+        <button type="button" class="bgm-btn" id="btnBgmLounge">☕ 星穹列车茶歇 Rhodes (74 BPM)</button>
+        <button type="button" class="bgm-btn" id="btnBgmBoss">⚡ 银狼 Lv.999 赛博 BOSS (134 BPM)</button>
+        <button type="button" class="bgm-btn stop-btn" id="btnBgmStop">⏹ 停止音乐</button>
+      </div>
+
+      <div class="mixer-telemetry">
+        <label class="vol-control">
+          <span>🔉 BGM 音量</span>
+          <input type="range" id="bgmVolSlider" class="vol-slider" min="0" max="100" value="35" />
+          <span class="vol-val" id="bgmVolVal">35%</span>
+        </label>
+        <div class="duck-pill" id="duckPill">
+          <span class="duck-dot"></span>
+          <span id="duckText">语音闪避 · 待机</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="eq-shell" id="eqShell">
+      <canvas id="eqCanvas"></canvas>
+      <div class="eq-hud">
+        <span class="eq-hud-tag" id="eqModeLabel">STANDBY · 0% CPU</span>
+        <span class="eq-hud-duck" id="eqDuckBadge">VOICE DUCKING · -12dB</span>
+      </div>
+    </div>
+
+    <div class="sfx-row-head">
+      <div class="sfx-row-title">🎛️ SFX 音效试听排（点击即时触发纯本地合成音效）</div>
+      <div class="sfx-row-hint">由 /assets/ui/sfx.js 实时合成</div>
+    </div>
+    <div class="sfx-grid" id="sfxGrid"></div>
+  </section>
+
+  <footer class="studio-footer">
+    星穹三国杀 · 声优台 &amp; 混音鉴赏室 · GPT-SoVITS + Procedural Web Audio Engine
+  </footer>
+</div>
+
+<script src="/assets/ui/sfx.js?v=20261227v11"></script>
+<script src="/assets/ui/bgm.js?v=20261227v11"></script>
+<script>
+(() => {
+  "use strict";
+
+  /* ==================== DATA DEFINITIONS ==================== */
+
+  const STAGE_PERSONAS = [
+    {
+      id: "silverwolf",
+      name: "银狼",
+      hero_id: "silverwolf",
+      spKey: "silverwolf",
+      voice_mode: "",
+      tag: "默认声线",
+      pillClass: "",
+      stageTheme: ""
+    },
+    {
+      id: "silverwolf_boss",
+      name: "银狼 Lv.999",
+      hero_id: "silverwolf",
+      spKey: "silverwolf_boss",
+      voice_mode: "",
+      tag: "Lv.999 形态",
+      pillClass: "boss-pill",
+      stageTheme: "theme-boss"
+    },
+    {
+      id: "sparkle",
+      name: "花火",
+      hero_id: "sparkle",
+      spKey: "sparkle",
+      voice_mode: "",
+      tag: "欢愉声线",
+      pillClass: "",
+      stageTheme: ""
+    },
+    {
+      id: "firefly",
+      name: "流萤（平常）",
+      hero_id: "firefly",
+      spKey: "firefly",
+      voice_mode: "平常",
+      tag: "平常声线",
+      pillClass: "",
+      stageTheme: ""
+    },
+    {
+      id: "firefly_sam",
+      name: "流萤（萨姆机甲）",
+      hero_id: "firefly",
+      spKey: "firefly_sam",
+      voice_mode: "萨姆",
+      tag: "🔥 萨姆机甲",
+      pillClass: "sam-pill",
+      stageTheme: "theme-sam"
+    },
+    {
+      id: "march7th",
+      name: "三月七",
+      hero_id: "march7th",
+      spKey: "march7th",
+      voice_mode: "",
+      tag: "元气声线",
+      pillClass: "",
+      stageTheme: ""
+    },
+    {
+      id: "kafka",
+      name: "卡芙卡",
+      hero_id: "kafka",
+      spKey: "kafka",
+      voice_mode: "",
+      tag: "言灵声线",
+      pillClass: "",
+      stageTheme: ""
+    },
+    {
+      id: "aventurine",
+      name: "砂金",
+      hero_id: "aventurine",
+      spKey: "aventurine",
+      voice_mode: "",
+      tag: "筹码声线",
+      pillClass: "",
+      stageTheme: ""
+    },
+    {
+      id: "jingyuan",
+      name: "景元",
+      hero_id: "jingyuan",
+      spKey: "jingyuan",
+      voice_mode: "",
+      tag: "将军声线",
+      pillClass: "",
+      stageTheme: ""
+    }
+  ];
+
+  const PRESET_LINES = {
+    morning: "哟，早安开拓者！昨晚把星穹三国杀全套牌面、技能特效和语音都打磨完毕了，快来开一局验收吧。",
+    taunt: "就这点手牌也想赢我？下回合弱点一挂，直接送你去观战席喝茶哦。",
+    rescue: "别慌，这张桃我可是一直留着保你的——现在，轮到我们反打全场了！"
+  };
+
+  const CHARACTER_GALLERY = [
+    {
+      id: "silverwolf",
+      name: "银狼",
+      hero_id: "silverwolf",
+      defaultSpKey: "silverwolf",
+      personaTag: "第一话题制造机",
+      skillLabel: "技能 · 植入弱点",
+      accent: "#6d5df6",
+      tagBg: "#ede9fe",
+      tagFg: "#5b21b6",
+      lines: [
+        { text: "这把牌局漏洞多得像没打补丁的测试服，弱点已经给你挂上了。", voice_mode: "", personaId: "silverwolf" },
+        { text: "哟，留着闪和桃不舍得交？那就让我帮你随机清空一下背包吧。", voice_mode: "", personaId: "silverwolf" },
+        { text: "区区几张基本牌就想封我？系统权限覆盖，Lv.999 才是正式开局。", voice_mode: "", personaId: "silverwolf_boss", badge: "Lv.999" },
+        { text: "早安开拓者，今天的牌桌副本我提前帮你调过爆率了，可别输得太快哦。", voice_mode: "", personaId: "silverwolf" }
+      ]
+    },
+    {
+      id: "sparkle",
+      name: "花火",
+      hero_id: "sparkle",
+      defaultSpKey: "sparkle",
+      personaTag: "欢愉嘲讽大师",
+      skillLabel: "技能 · 假面剧场",
+      accent: "#db2777",
+      tagBg: "#fce7f3",
+      tagFg: "#be185d",
+      lines: [
+        { text: "哎呀呀，给满血的小家伙摸两张牌，怎么看都像一场精彩的假面好戏呢~", voice_mode: "", personaId: "sparkle" },
+        { text: "猜猜看，我手里这张是救命的桃，还是送你退场的致命一杀？", voice_mode: "", personaId: "sparkle" },
+        { text: "别板着脸嘛，欢愉的牌桌讲究的就是反转再反转，笑一个嘛！", voice_mode: "", personaId: "sparkle" },
+        { text: "舞台灯光亮起来了，大家可别眨眼，下一个出局的会是谁呢？", voice_mode: "", personaId: "sparkle" }
+      ]
+    },
+    {
+      id: "firefly",
+      name: "流萤 / 萨姆",
+      hero_id: "firefly",
+      defaultSpKey: "firefly",
+      personaTag: "平常 & 萨姆双声线",
+      skillLabel: "技能 · 焦土强袭",
+      accent: "#059669",
+      tagBg: "#d1fae5",
+      tagFg: "#047857",
+      lines: [
+        { text: "和你同桌打牌的时光很珍贵，哪怕只剩一点体力，我也会为你挡在前面。", voice_mode: "平常", personaId: "firefly", modeKind: "normal", badge: "平常" },
+        { text: "如果能一起赢下这局的话，待会就去买两份橡木蛋糕卷庆祝吧！", voice_mode: "平常", personaId: "firefly", modeKind: "normal", badge: "平常" },
+        { text: "焦土强袭启动，无视距离与防具——执行焦土作战，全员清除！", voice_mode: "萨姆", personaId: "firefly_sam", modeKind: "sam", badge: "🔥 萨姆" },
+        { text: "装甲出力全开！在彻底化为灰烬之前，让我见识一下你们的觉悟吧！", voice_mode: "萨姆", personaId: "firefly_sam", modeKind: "sam", badge: "🔥 萨姆" }
+      ]
+    },
+    {
+      id: "march7th",
+      name: "三月七",
+      hero_id: "march7th",
+      defaultSpKey: "march7th",
+      personaTag: "六相冰吐槽役",
+      skillLabel: "技能 · 冰晶照拂",
+      accent: "#ec4899",
+      tagBg: "#fdf2f8",
+      tagFg: "#db2777",
+      lines: [
+        { text: "喂喂，怎么每次都先集火本姑娘啊！看招，六相冰晶护盾回血！", voice_mode: "", personaId: "march7th" },
+        { text: "一张红牌就能把队友奶回来，是不是超靠谱？记得帮我拍张帅气特写哦！", voice_mode: "", personaId: "march7th" },
+        { text: "哇，你刚才那手顺手牵羊也太狡猾了吧，列车组可不会轻易认输的！", voice_mode: "", personaId: "march7th" },
+        { text: "锵锵！本姑娘的完美闪避！想打中我，再去练个三百年吧！", voice_mode: "", personaId: "march7th" }
+      ]
+    },
+    {
+      id: "kafka",
+      name: "卡芙卡",
+      hero_id: "kafka",
+      defaultSpKey: "kafka",
+      personaTag: "言灵优雅支配",
+      skillLabel: "技能 · 言灵支配",
+      accent: "#9333ea",
+      tagBg: "#f3e8ff",
+      tagFg: "#7e22ce",
+      lines: [
+        { text: "听我说——把你手里最珍贵的那张牌交给我，不然会很疼的哦。", voice_mode: "", personaId: "kafka" },
+        { text: "命运的丝线已经收紧，你以为的反击，其实早就在剧本里写好了。", voice_mode: "", personaId: "kafka" },
+        { text: "真乖，配合得这么好，这场牌局的结局一定会让你印象深刻。", voice_mode: "", personaId: "kafka" },
+        { text: "别紧张，开拓者。闭上眼睛深呼吸，感受这场优雅的终幕吧。", voice_mode: "", personaId: "kafka" }
+      ]
+    },
+    {
+      id: "aventurine",
+      name: "砂金",
+      hero_id: "aventurine",
+      defaultSpKey: "aventurine",
+      personaTag: "豪赌筹码师",
+      skillLabel: "技能 · 筹码豪赌",
+      accent: "#d97706",
+      tagBg: "#fef3c7",
+      tagFg: "#b45309",
+      lines: [
+        { text: "朋友，筹码已经全部推上桌了——判定翻红，两张好牌照单全收！", voice_mode: "", personaId: "aventurine" },
+        { text: "挨一下打又能摸一张牌，这笔稳赚不赔的买卖，怎么算都是我赢。", voice_mode: "", personaId: "aventurine" },
+        { text: "一无所有，或者赢下所有！来吧，把你所有的底牌都亮出来看看。", voice_mode: "", personaId: "aventurine" },
+        { text: "运气向来站在敢于下注的人这边，这局的胜率，我买自己一百成。", voice_mode: "", personaId: "aventurine" }
+      ]
+    },
+    {
+      id: "jingyuan",
+      name: "景元",
+      hero_id: "jingyuan",
+      defaultSpKey: "jingyuan",
+      personaTag: "从容云骑将军",
+      skillLabel: "技能 · 神君敕令",
+      accent: "#0284c7",
+      tagBg: "#e0f2fe",
+      tagFg: "#0369a1",
+      lines: [
+        { text: "棋局未定，何须急躁？弃牌一道敕令，神君雷霆自会代为问候。", voice_mode: "", personaId: "jingyuan" },
+        { text: "大局观远胜一时得失，且看这步落子，如何破你连环杀招。", voice_mode: "", personaId: "jingyuan" },
+        { text: "煌煌威灵，尊吾敕命——距离之内，雷光所至，无处可逃。", voice_mode: "", personaId: "jingyuan" },
+        { text: "胜负之外，能与诸位小友手谈一局，倒也不失为一段雅事。", voice_mode: "", personaId: "jingyuan" }
+      ]
+    },
+    {
+      id: "silverwolf_boss",
+      name: "银狼 Lv.999",
+      hero_id: "silverwolf",
+      defaultSpKey: "silverwolf_boss",
+      focusPersonaId: "silverwolf_boss",
+      personaTag: "1vN 彩蛋 BOSS",
+      skillLabel: "开挂 · 权限覆盖",
+      accent: "#9333ea",
+      tagBg: "#f3e8ff",
+      tagFg: "#6b21a8",
+      lines: [
+        { text: "这是你们逼我的！系统后台权限已接管，1vN 讨伐副本正式开启。", voice_mode: "", personaId: "silverwolf_boss", badge: "觉醒" },
+        { text: "出牌阶段自动满血，摸牌直接加三张——不服气的话，去写工单举报我啊？", voice_mode: "", personaId: "silverwolf_boss", badge: "作弊" },
+        { text: "想靠一张红桃把我封号？梦里什么都有，全员给我重开吧！", voice_mode: "", personaId: "silverwolf_boss", badge: "复活" },
+        { text: "无聊的测试局结束了，接下来请欣赏管理员的降维打击。", voice_mode: "", personaId: "silverwolf_boss", badge: "终结" }
+      ]
+    },
+    {
+      id: "party_banter",
+      name: "列车茶歇 · 名场面",
+      hero_id: "silverwolf",
+      defaultSpKey: "trailblazer",
+      focusPersonaId: "silverwolf",
+      personaTag: "开拓者互动彩蛋",
+      skillLabel: "联机 · 角色接梗",
+      accent: "#2563eb",
+      tagBg: "#dbeafe",
+      tagFg: "#1d4ed8",
+      lines: [
+        { text: "叫我狼尊？行吧，这张桃就当你的保护费了，下回合先放你一马。", voice_mode: "", personaId: "silverwolf", badge: "银狼" },
+        { text: "小灰毛，你这手牌演得比假面愚者还假呢，真以为我看不出你在装忠吗~", voice_mode: "", personaId: "sparkle", badge: "花火" },
+        { text: "开拓者你快看！他们又合起伙来针对本姑娘啦，快帮我打回去！", voice_mode: "", personaId: "march7th", badge: "三月七" },
+        { text: "别急，开拓者。听我说——跟着剧本走，最后的赢家只会是我们。", voice_mode: "", personaId: "kafka", badge: "卡芙卡" }
+      ]
+    }
+  ];
+
+  const SFX_PADS = [
+    { id: "cardPlay", label: "出牌", icon: "🃏", call: () => window.HSR_SFX && window.HSR_SFX.cardPlay() },
+    { id: "slash", label: "斩击", icon: "⚔️", call: () => window.HSR_SFX && window.HSR_SFX.slash(true) },
+    { id: "dodge", label: "闪避", icon: "💨", call: () => window.HSR_SFX && window.HSR_SFX.dodge() },
+    { id: "coinWin", label: "砂金中奖", icon: "🎰", call: () => window.HSR_SFX && window.HSR_SFX.coinWin() },
+    { id: "swCube", label: "银狼魔方", icon: "🧊", call: () => window.HSR_SFX && window.HSR_SFX.swCube() },
+    { id: "kafkaThreads", label: "卡芙卡丝线", icon: "🕸️", call: () => window.HSR_SFX && window.HSR_SFX.kafkaThreads() },
+    { id: "jingyuanThunder", label: "景元神雷", icon: "⚡", call: () => window.HSR_SFX && window.HSR_SFX.jingyuanThunder() },
+    { id: "bossAwaken", label: "BOSS觉醒", icon: "👾", call: () => window.HSR_SFX && window.HSR_SFX.bossAwaken() }
+  ];
+
+  /* ==================== RUNTIME STATE ==================== */
+
+  const STATE = {
+    hasTts: null,
+    selectedPersonaId: "silverwolf",
+    playing: false,
+    loading: false,
+    playToken: 0,
+    activeCardId: null,
+    activeCardSpKey: null,
+    activeLineBtn: null,
+    audioEl: null,
+    voiceAudioCtx: null,
+    mediaSrc: null,
+    lipRafId: null,
+    fallbackTimer: null,
+    stageFrame: "idle",
+    cardFrames: {},
+    bgmMode: "stopped", // "stopped" | "lounge" | "boss"
+    voiceDucked: false
+  };
+
+  const IMG_CACHE = [];
+
+  function spriteUrl(spKey, frame) {
+    return `/assets/chibis/${spKey}/${frame}.png`;
+  }
+
+  function preloadSprites() {
+    const keys = STAGE_PERSONAS.map((p) => p.spKey);
+    const frames = ["idle", "talk", "blink"];
+    keys.forEach((k) => {
+      frames.forEach((f) => {
+        const im = new Image();
+        im.src = spriteUrl(k, f);
+        IMG_CACHE.push(im);
+      });
+    });
+  }
+
+  function getPersona(id) {
+    return STAGE_PERSONAS.find((p) => p.id === id) || STAGE_PERSONAS[0];
+  }
+
+  /* ==================== DOM REFERENCES ==================== */
+
+  const elHealthPill = document.getElementById("ttsHealthPill");
+  const elHealthText = document.getElementById("ttsHealthText");
+  const elStageMetaPill = document.getElementById("stageMetaPill");
+  const elLiveStageBox = document.getElementById("liveStageBox");
+  const elStageChibi = document.getElementById("stageChibi");
+  const elStageRmsFill = document.getElementById("stageRmsFill");
+  const elBubbleName = document.getElementById("bubbleName");
+  const elBubbleTag = document.getElementById("bubbleTag");
+  const elBubbleText = document.getElementById("bubbleText");
+  const elBubbleStatus = document.getElementById("bubbleStatus");
+  const elBubbleSyncMode = document.getElementById("bubbleSyncMode");
+  const elPersonaPills = document.getElementById("personaPills");
+  const elTtsInput = document.getElementById("ttsInput");
+  const elCharCounter = document.getElementById("charCounter");
+  const elBtnSpeak = document.getElementById("btnSpeak");
+  const elBtnStop = document.getElementById("btnStop");
+  const elGalleryGrid = document.getElementById("galleryGrid");
+
+  const elMixerPanel = document.getElementById("mixerPanel");
+  const elBtnBgmLounge = document.getElementById("btnBgmLounge");
+  const elBtnBgmBoss = document.getElementById("btnBgmBoss");
+  const elBtnBgmStop = document.getElementById("btnBgmStop");
+  const elBgmVolSlider = document.getElementById("bgmVolSlider");
+  const elBgmVolVal = document.getElementById("bgmVolVal");
+  const elDuckPill = document.getElementById("duckPill");
+  const elDuckText = document.getElementById("duckText");
+  const elEqCanvas = document.getElementById("eqCanvas");
+  const elEqModeLabel = document.getElementById("eqModeLabel");
+  const elEqDuckBadge = document.getElementById("eqDuckBadge");
+  const elSfxGrid = document.getElementById("sfxGrid");
+
+  /* ==================== TTS HEALTH CHECK ==================== */
+
+  async function refreshTtsHealth() {
+    elHealthPill.className = "health-pill";
+    elHealthText.textContent = "检测语音引擎...";
+    try {
+      const resp = await fetch("/api/meta", { cache: "no-store" });
+      if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
+      const meta = await resp.json();
+      const ok = Boolean(meta && meta.has_tts);
+      STATE.hasTts = ok;
+      if (ok) {
+        elHealthPill.className = "health-pill ready";
+        elHealthText.textContent = "GPT-SoVITS 语音就绪 (7角色)";
+      } else {
+        elHealthPill.className = "health-pill offline";
+        elHealthText.textContent = "TTS 引擎未启用";
+      }
+    } catch (_) {
+      STATE.hasTts = false;
+      elHealthPill.className = "health-pill offline";
+      elHealthText.textContent = "TTS 状态检测失败";
+    }
+  }
+
+  /* ==================== STAGE & GALLERY RENDERING ==================== */
+
+  function setStageFrame(frame) {
+    const p = getPersona(STATE.selectedPersonaId);
+    const nextSrc = spriteUrl(p.spKey, frame);
+    STATE.stageFrame = frame;
+    if (elStageChibi.getAttribute("data-src") !== nextSrc) {
+      elStageChibi.setAttribute("data-src", nextSrc);
+      elStageChibi.src = nextSrc;
+    }
+  }
+
+  function setCardFrame(cardId, spKey, frame) {
+    const img = document.getElementById(`card-img-${cardId}`);
+    if (!img) return;
+    const nextSrc = spriteUrl(spKey, frame);
+    STATE.cardFrames[cardId] = frame;
+    if (img.getAttribute("data-src") !== nextSrc) {
+      img.setAttribute("data-src", nextSrc);
+      img.src = nextSrc;
+    }
+  }
+
+  function selectPersona(personaId, silent) {
+    const p = getPersona(personaId);
+    STATE.selectedPersonaId = p.id;
+
+    // Update pill selection states
+    const pills = elPersonaPills.querySelectorAll(".persona-pill");
+    pills.forEach((btn) => {
+      btn.classList.toggle("active", btn.dataset.personaId === p.id);
+    });
+
+    // Stage theme & header labels
+    elLiveStageBox.classList.remove("theme-boss", "theme-sam");
+    if (p.stageTheme) elLiveStageBox.classList.add(p.stageTheme);
+
+    elBubbleName.textContent = p.name;
+    elBubbleTag.textContent = p.tag;
+    elBubbleTag.className = "bubble-tag" + (p.stageTheme === "theme-sam" ? " sam" : p.stageTheme === "theme-boss" ? " boss" : "");
+    elStageMetaPill.textContent = `当前人设：${p.name} · ${p.tag}`;
+
+    setStageFrame(STATE.playing ? "talk" : "idle");
+
+    if (!silent && window.HSR_SFX) {
+      try { window.HSR_SFX.cardHover(); } catch (_) {}
+    }
+  }
+
+  function renderPersonaPills() {
+    elPersonaPills.innerHTML = "";
+    STAGE_PERSONAS.forEach((p) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = `persona-pill ${p.pillClass}${p.id === STATE.selectedPersonaId ? " active" : ""}`;
+      btn.dataset.personaId = p.id;
+
+      const img = document.createElement("img");
+      img.src = spriteUrl(p.spKey, "idle");
+      img.alt = p.name;
+
+      const label = document.createElement("span");
+      label.textContent = p.name;
+
+      btn.appendChild(img);
+      btn.appendChild(label);
+      btn.addEventListener("click", () => {
+        selectPersona(p.id, false);
+      });
+      elPersonaPills.appendChild(btn);
+    });
+  }
+
+  function renderGallery() {
+    elGalleryGrid.innerHTML = "";
+    CHARACTER_GALLERY.forEach((ch) => {
+      const card = document.createElement("article");
+      card.className = "char-card";
+      card.id = `char-card-${ch.id}`;
+      card.style.setProperty("--card-accent", ch.accent);
+      card.style.setProperty("--tag-bg", ch.tagBg);
+      card.style.setProperty("--tag-fg", ch.tagFg);
+
+      const head = document.createElement("div");
+      head.className = "char-head";
+
+      const avatarBox = document.createElement("div");
+      avatarBox.className = "char-avatar-box";
+      avatarBox.title = `切换 ${ch.name} 到上方试音台`;
+      avatarBox.addEventListener("click", () => {
+        selectPersona(ch.focusPersonaId || ch.id, false);
+        elLiveStageBox.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      });
+
+      const avatarImg = document.createElement("img");
+      avatarImg.id = `card-img-${ch.id}`;
+      avatarImg.className = "char-avatar-img";
+      avatarImg.src = spriteUrl(ch.defaultSpKey, "idle");
+      avatarImg.setAttribute("data-src", spriteUrl(ch.defaultSpKey, "idle"));
+      avatarImg.alt = ch.name;
+      avatarBox.appendChild(avatarImg);
+
+      const info = document.createElement("div");
+      info.className = "char-info";
+
+      const nameRow = document.createElement("div");
+      nameRow.className = "char-name-row";
+      const nameSpan = document.createElement("span");
+      nameSpan.className = "char-name";
+      nameSpan.textContent = ch.name;
+      const tagSpan = document.createElement("span");
+      tagSpan.className = "persona-tag";
+      tagSpan.textContent = ch.personaTag;
+      nameRow.appendChild(nameSpan);
+      nameRow.appendChild(tagSpan);
+
+      const subRow = document.createElement("div");
+      subRow.className = "char-sub";
+      const skillSpan = document.createElement("span");
+      skillSpan.textContent = ch.skillLabel;
+      const focusBtn = document.createElement("button");
+      focusBtn.type = "button";
+      focusBtn.className = "focus-btn";
+      focusBtn.textContent = "↗ 载入试音台";
+      focusBtn.addEventListener("click", () => {
+        selectPersona(ch.focusPersonaId || ch.id, false);
+        elTtsInput.focus();
+      });
+      subRow.appendChild(skillSpan);
+      subRow.appendChild(focusBtn);
+
+      info.appendChild(nameRow);
+      info.appendChild(subRow);
+
+      head.appendChild(avatarBox);
+      head.appendChild(info);
+
+      const list = document.createElement("div");
+      list.className = "line-list";
+
+      ch.lines.forEach((ln) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "line-btn" + (ln.modeKind === "sam" ? " sam-line" : "");
+
+        const playBadge = document.createElement("span");
+        playBadge.className = "line-play-badge";
+        playBadge.textContent = "▶";
+
+        const txtWrap = document.createElement("span");
+        txtWrap.className = "line-text-wrap";
+
+        if (ln.badge) {
+          const mb = document.createElement("span");
+          mb.className = "mode-badge " + (ln.modeKind === "sam" ? "sam" : "normal");
+          mb.textContent = ln.badge;
+          txtWrap.appendChild(mb);
+        }
+
+        const txtNode = document.createTextNode(ln.text);
+        txtWrap.appendChild(txtNode);
+
+        btn.appendChild(playBadge);
+        btn.appendChild(txtWrap);
+
+        btn.addEventListener("click", () => {
+          // Clicking the currently playing button toggles stop
+          if (STATE.activeLineBtn === btn && (STATE.playing || STATE.loading)) {
+            stopVoice("已停止播报");
+            return;
+          }
+          const targetPersonaId = ln.personaId || ch.id;
+          selectPersona(targetPersonaId, true);
+          elTtsInput.value = ln.text;
+          updateCharCounter();
+          speakVoice({
+            personaId: targetPersonaId,
+            text: ln.text,
+            cardId: ch.id,
+            lineBtn: btn
+          });
+        });
+
+        list.appendChild(btn);
+      });
+
+      card.appendChild(head);
+      card.appendChild(list);
+      elGalleryGrid.appendChild(card);
+    });
+  }
+
+  /* ==================== VOICE DUCKING & AUDIO PLAYBACK ==================== */
+
+  function setVoiceDucking(active) {
+    const next = Boolean(active);
+    STATE.voiceDucked = next;
+    try {
+      if (window.HSR_BGM && typeof window.HSR_BGM.setVoiceDuck === "function") {
+        window.HSR_BGM.setVoiceDuck(next);
+      }
+      if (window.HSR_SFX && typeof window.HSR_SFX.setVoiceDuck === "function") {
+        window.HSR_SFX.setVoiceDuck(next);
+      }
+    } catch (_) {}
+
+    elDuckPill.classList.toggle("ducking", next);
+    elDuckText.textContent = next ? "语音闪避中 · BGM 压低至 24%" : "语音闪避 · 待机";
+    elEqDuckBadge.classList.toggle("show", next);
+  }
+
+  function setStageStatus(text, kind) {
+    elBubbleStatus.textContent = text;
+    elBubbleStatus.className = "bubble-status" + (kind ? ` ${kind}` : "");
+  }
+
+  function clearActiveCardVisual() {
+    if (STATE.activeLineBtn) {
+      STATE.activeLineBtn.classList.remove("active");
+      const badge = STATE.activeLineBtn.querySelector(".line-play-badge");
+      if (badge) badge.textContent = "▶";
+      STATE.activeLineBtn = null;
+    }
+    if (STATE.activeCardId) {
+      const cid = STATE.activeCardId;
+      const cardEl = document.getElementById(`char-card-${cid}`);
+      if (cardEl) {
+        cardEl.classList.remove("is-playing", "sam-active");
+      }
+      const ch = CHARACTER_GALLERY.find((x) => x.id === cid);
+      const img = document.getElementById(`card-img-${cid}`);
+      if (img) img.style.transform = "";
+      if (ch) setCardFrame(cid, ch.defaultSpKey, "idle");
+      STATE.activeCardId = null;
+      STATE.activeCardSpKey = null;
+    }
+  }
+
+  function stopVoice(statusText) {
+    STATE.playToken += 1;
+
+    if (STATE.lipRafId) {
+      cancelAnimationFrame(STATE.lipRafId);
+      STATE.lipRafId = null;
+    }
+    if (STATE.fallbackTimer) {
+      clearInterval(STATE.fallbackTimer);
+      STATE.fallbackTimer = null;
+    }
+    if (STATE.mediaSrc) {
+      try { STATE.mediaSrc.disconnect(); } catch (_) {}
+      STATE.mediaSrc = null;
+    }
+    if (STATE.audioEl) {
+      try {
+        STATE.audioEl.onplaying = null;
+        STATE.audioEl.onended = null;
+        STATE.audioEl.onerror = null;
+        STATE.audioEl.pause();
+        STATE.audioEl.removeAttribute("src");
+        STATE.audioEl.load();
+      } catch (_) {}
+      STATE.audioEl = null;
+    }
+
+    STATE.playing = false;
+    STATE.loading = false;
+    elLiveStageBox.classList.remove("is-speaking");
+    elStageChibi.style.transform = "";
+    elStageRmsFill.style.width = "0%";
+    elBtnSpeak.classList.remove("busy");
+    elBtnSpeak.textContent = "🔊 立即合成播放";
+    elBtnStop.classList.remove("active-stop");
+
+    setStageFrame("idle");
+    clearActiveCardVisual();
+    setVoiceDucking(false);
+
+    if (statusText) {
+      setStageStatus(statusText, "");
+    } else {
+      setStageStatus("✨ 待机中 · 自然眨眼", "");
+    }
+  }
+
+  async function ensureVoiceAudioContext() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!STATE.voiceAudioCtx) {
+        STATE.voiceAudioCtx = new AC();
+      }
+      if (STATE.voiceAudioCtx.state === "suspended") {
+        await STATE.voiceAudioCtx.resume().catch(() => {});
+      }
+      return STATE.voiceAudioCtx;
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function applyLipFrame(isOpen, rms) {
+    const frame = isOpen ? "talk" : "idle";
+    setStageFrame(frame);
+
+    const hop = Math.min(10, rms * 42);
+    const scaleY = 1 + Math.min(0.055, rms * 0.24);
+    elStageChibi.style.transform = `translateY(${(-hop).toFixed(1)}px) scaleY(${scaleY.toFixed(3)})`;
+    elStageRmsFill.style.width = `${Math.min(100, Math.round(rms * 320))}%`;
+
+    if (STATE.activeCardId && STATE.activeCardSpKey) {
+      setCardFrame(STATE.activeCardId, STATE.activeCardSpKey, frame);
+      const cardImg = document.getElementById(`card-img-${STATE.activeCardId}`);
+      if (cardImg) {
+        const cardHop = Math.min(6, rms * 26);
+        cardImg.style.transform = `translateY(${(-cardHop).toFixed(1)}px) scaleY(${(1 + Math.min(0.04, rms * 0.18)).toFixed(3)})`;
+      }
+    }
+  }
+
+  async function speakVoice(opts) {
+    const p = getPersona(opts.personaId || STATE.selectedPersonaId);
+    const rawText = String(opts.text || "").trim().slice(0, 100);
+    if (!rawText) {
+      setStageStatus("⚠️ 请先输入想试听的台词", "err");
+      elTtsInput.focus();
+      return;
+    }
+
+    stopVoice();
+    const myToken = STATE.playToken;
+    STATE.loading = true;
+
+    // Sync bubble & stage persona
+    selectPersona(p.id, true);
+    elBubbleText.textContent = rawText;
+    setStageStatus("⚡ 正在流式合成语音...", "loading");
+    elBubbleSyncMode.textContent = "等待音频流";
+    elBtnSpeak.classList.add("busy");
+    elBtnSpeak.textContent = "⏳ 合成加载中...";
+    elBtnStop.classList.add("active-stop");
+
+    // Highlight active gallery card & button if triggered from gallery
+    if (opts.cardId) {
+      STATE.activeCardId = opts.cardId;
+      STATE.activeCardSpKey = p.spKey;
+      const cardEl = document.getElementById(`char-card-${opts.cardId}`);
+      if (cardEl) {
+        cardEl.classList.add("is-playing");
+        if (p.spKey === "firefly_sam") {
+          cardEl.classList.add("sam-active");
+          setCardFrame(opts.cardId, "firefly_sam", "idle");
+        }
+      }
+    }
+    if (opts.lineBtn) {
+      STATE.activeLineBtn = opts.lineBtn;
+      opts.lineBtn.classList.add("active");
+      const badge = opts.lineBtn.querySelector(".line-play-badge");
+      if (badge) badge.textContent = "⏹ 播放中";
+    }
+
+    // Unlock AudioContext right inside user gesture before starting playback
+    const ctx = await ensureVoiceAudioContext();
+    if (myToken !== STATE.playToken) return;
+
+    const qs = new URLSearchParams({
+      hero_id: p.hero_id,
+      text: rawText,
+      voice_mode: p.voice_mode || ""
+    });
+    const audio = new Audio(`/api/tts/stream?${qs.toString()}`);
+    audio.crossOrigin = "anonymous";
+    audio.preload = "auto";
+    STATE.audioEl = audio;
+
+    let lipStarted = false;
+
+    const startLipSync = () => {
+      if (lipStarted || myToken !== STATE.playToken) return;
+      lipStarted = true;
+      STATE.loading = false;
+      STATE.playing = true;
+      elLiveStageBox.classList.add("is-speaking");
+      elBtnSpeak.classList.remove("busy");
+      elBtnSpeak.textContent = "🔊 正在播报...";
+      setStageStatus("🔊 正在播报 · 实时口型同步", "live");
+      setVoiceDucking(true);
+
+      let hookedWebAudio = false;
+      try {
+        // ONLY route through Web Audio when AudioContext is genuinely running (never silently mute!)
+        if (ctx && ctx.state === "running") {
+          const src = ctx.createMediaElementSource(audio);
+          const analyser = ctx.createAnalyser();
+          analyser.fftSize = 256;
+          analyser.smoothingTimeConstant = 0.55;
+          src.connect(analyser);
+          analyser.connect(ctx.destination);
+          STATE.mediaSrc = src;
+
+          const data = new Uint8Array(analyser.frequencyBinCount);
+          hookedWebAudio = true;
+          elBubbleSyncMode.textContent = "Web Audio RMS";
+
+          const tick = () => {
+            if (myToken !== STATE.playToken || !STATE.playing) return;
+            analyser.getByteTimeDomainData(data);
+            let sum = 0;
+            for (let i = 0; i < data.length; i++) {
+              const v = (data[i] - 128) / 128;
+              sum += v * v;
+            }
+            const rms = Math.sqrt(sum / data.length);
+            applyLipFrame(rms > 0.026, rms);
+            STATE.lipRafId = requestAnimationFrame(tick);
+          };
+          STATE.lipRafId = requestAnimationFrame(tick);
+        }
+      } catch (_) {}
+
+      if (!hookedWebAudio) {
+        // Fallback rhythmic lip-sync when AudioContext is suspended/unavailable
+        elBubbleSyncMode.textContent = "Fallback 节拍口型";
+        let step = 0;
+        STATE.fallbackTimer = setInterval(() => {
+          if (myToken !== STATE.playToken || !STATE.playing) return;
+          step += 1;
+          const open = (step % 3 !== 0);
+          const simRms = open ? (0.09 + (step % 2) * 0.05) : 0.01;
+          applyLipFrame(open, simRms);
+        }, 135);
+      }
+    };
+
+    audio.onplaying = startLipSync;
+    audio.onended = () => {
+      if (myToken !== STATE.playToken) return;
+      stopVoice("✨ 播报完成 · 待机自然眨眼");
+    };
+    audio.onerror = () => {
+      if (myToken !== STATE.playToken) return;
+      stopVoice("⚠️ 语音流加载失败，请检查 TTS 服务状态");
+      setStageStatus("⚠️ 语音流加载失败，请检查 TTS 服务状态", "err");
+    };
+
+    try {
+      await audio.play();
+      if (myToken === STATE.playToken && !lipStarted) {
+        startLipSync();
+      }
+    } catch (_) {
+      if (myToken === STATE.playToken) {
+        stopVoice("⚠️ 浏览器拦截了自动播放，请再次点击播放");
+        setStageStatus("⚠️ 浏览器拦截了自动播放，请再次点击播放", "err");
+      }
+    }
+  }
+
+  /* ==================== NATURAL IDLE BLINK LOOP ==================== */
+
+  function scheduleStageBlink() {
+    const delay = 2500 + Math.random() * 2800;
+    setTimeout(() => {
+      if (!STATE.playing && !STATE.loading) {
+        setStageFrame("blink");
+        setTimeout(() => {
+          if (!STATE.playing && !STATE.loading) {
+            setStageFrame("idle");
+          }
+        }, 135);
+      }
+      scheduleStageBlink();
+    }, delay);
+  }
+
+  function startGalleryIdleBlinks() {
+    CHARACTER_GALLERY.forEach((ch, idx) => {
+      const loop = () => {
+        const delay = 3200 + Math.random() * 4400 + idx * 180;
+        setTimeout(() => {
+          if (STATE.activeCardId !== ch.id) {
+            setCardFrame(ch.id, ch.defaultSpKey, "blink");
+            setTimeout(() => {
+              if (STATE.activeCardId !== ch.id) {
+                setCardFrame(ch.id, ch.defaultSpKey, "idle");
+              }
+            }, 130);
+          }
+          loop();
+        }, delay);
+      };
+      loop();
+    });
+  }
+
+  /* ==================== BGM & SFX MIXER + CANVAS 2D EQUALIZER ==================== */
+
+  const EQ = {
+    BAR_COUNT: 40,
+    bars: new Float32Array(40),
+    peaks: new Float32Array(40),
+    rafId: null,
+    analyser: null,
+    freqBuf: null,
+    attachedCtx: null,
+    sfxImpulse: 0,
+    sfxColor: "#a5b4fc",
+    width: 600,
+    height: 116,
+    dpr: 1,
+    phase: 0
+  };
+
+  function resizeEqCanvas() {
+    const rect = elEqCanvas.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    EQ.width = Math.max(240, Math.round(rect.width));
+    EQ.height = Math.max(90, Math.round(rect.height));
+    EQ.dpr = dpr;
+    elEqCanvas.width = Math.round(EQ.width * dpr);
+    elEqCanvas.height = Math.round(EQ.height * dpr);
+    if (!EQ.rafId) {
+      drawEqFrame(0, true);
+    }
+  }
+
+  function tryAttachBgmAnalyser() {
+    try {
+      const bgm = window.HSR_BGM;
+      if (!bgm || !bgm.ctx || !bgm.compressor) return;
+      if (EQ.attachedCtx === bgm.ctx && EQ.analyser) return;
+      const analyser = bgm.ctx.createAnalyser();
+      analyser.fftSize = 256;
+      analyser.smoothingTimeConstant = 0.78;
+      // Read-only side tap from compressor (does not alter audio output routing)
+      bgm.compressor.connect(analyser);
+      EQ.analyser = analyser;
+      EQ.freqBuf = new Uint8Array(analyser.frequencyBinCount);
+      EQ.attachedCtx = bgm.ctx;
+    } catch (_) {}
+  }
+
+  function drawEqFrame(dtSec, isRestingSnap) {
+    const ctx = elEqCanvas.getContext("2d");
+    if (!ctx) return;
+
+    const W = EQ.width;
+    const H = EQ.height;
+    ctx.save();
+    ctx.scale(EQ.dpr, EQ.dpr);
+    ctx.clearRect(0, 0, W, H);
+
+    const mode = STATE.bgmMode;
+    const isBoss = mode === "boss";
+    const isLounge = mode === "lounge";
+    const active = isBoss || isLounge;
+    const duckScale = STATE.voiceDucked ? 0.56 : 1.0;
+
+    // Subtle background grid lines
+    ctx.strokeStyle = isBoss ? "rgba(232, 121, 249, 0.11)" : "rgba(180, 186, 255, 0.10)";
+    ctx.lineWidth = 1;
+    for (let y = 32; y < H - 12; y += 22) {
+      ctx.beginPath();
+      ctx.moveTo(0, y + 0.5);
+      ctx.lineTo(W, y + 0.5);
+      ctx.stroke();
+    }
+
+    const baseLineY = H - 14;
+    const maxBarH = H - 44;
+    const padX = 16;
+    const usableW = W - padX * 2;
+    const stepW = usableW / EQ.BAR_COUNT;
+    const barW = Math.max(4, stepW * 0.62);
+
+    // Pull live FFT bins if available
+    let hasLiveFft = false;
+    if (active && EQ.analyser && EQ.freqBuf) {
+      try {
+        EQ.analyser.getByteFrequencyData(EQ.freqBuf);
+        for (let i = 0; i < 24; i++) {
+          if (EQ.freqBuf[i] > 2) { hasLiveFft = true; break; }
+        }
+      } catch (_) {}
+    }
+
+    EQ.phase += dtSec * (isBoss ? 5.6 : 2.3);
+    const beatPulse = isBoss
+      ? Math.pow(0.5 + 0.5 * Math.sin(EQ.phase * 2.5), 3) * 0.36
+      : (0.5 + 0.5 * Math.sin(EQ.phase * 1.15)) * 0.18;
+
+    let maxEnergy = 0;
+
+    for (let i = 0; i < EQ.BAR_COUNT; i++) {
+      const norm = i / (EQ.BAR_COUNT - 1);
+      let target = 0;
+
+      if (active) {
+        const bell = Math.sin(norm * Math.PI) * 0.55 + 0.45;
+        let fftVal = 0;
+        if (hasLiveFft) {
+          const binIdx = Math.min(EQ.freqBuf.length - 1, Math.floor(Math.pow(norm, 1.28) * 58) + 1);
+          fftVal = (EQ.freqBuf[binIdx] / 255) * 1.35;
+        }
+        const wave = isBoss
+          ? (0.28 + beatPulse * (1 - norm * 0.55) + 0.24 * Math.abs(Math.sin(EQ.phase * 1.7 + i * 0.42))) * bell
+          : (0.22 + beatPulse + 0.18 * Math.sin(EQ.phase + i * 0.28) + 0.10 * Math.cos(EQ.phase * 0.65 - i * 0.19)) * bell;
+        target = Math.min(1, (hasLiveFft ? (fftVal * 0.62 + wave * 0.46) : wave) * duckScale);
+      }
+
+      if (EQ.sfxImpulse > 0.005) {
+        const dist = Math.abs(norm - 0.5) * 2;
+        const burst = EQ.sfxImpulse * (1 - dist * 0.62) * (0.72 + 0.28 * Math.sin(i * 1.3 + EQ.phase * 4));
+        target = Math.min(1, Math.max(target, burst));
+      }
+
+      const smooth = target > EQ.bars[i] ? 0.34 : 0.14;
+      EQ.bars[i] += (target - EQ.bars[i]) * (isRestingSnap ? 1 : smooth);
+      if (EQ.bars[i] < 0.003 && !active && EQ.sfxImpulse <= 0.005) EQ.bars[i] = 0;
+
+      if (EQ.bars[i] > EQ.peaks[i]) {
+        EQ.peaks[i] = EQ.bars[i];
+      } else {
+        EQ.peaks[i] = Math.max(0, EQ.peaks[i] - dtSec * (isBoss ? 0.85 : 0.48));
+      }
+
+      if (EQ.bars[i] > maxEnergy) maxEnergy = EQ.bars[i];
+      if (EQ.peaks[i] > maxEnergy) maxEnergy = EQ.peaks[i];
+    }
+
+    // Lounge dreamy sine ribbon behind bars
+    if (isLounge || (!active && maxEnergy > 0.01)) {
+      ctx.beginPath();
+      for (let x = 0; x <= W; x += 10) {
+        const t = x / W;
+        const amp = (isLounge ? 11 : maxEnergy * 10) * duckScale;
+        const y = baseLineY - 26 - Math.sin(t * Math.PI * 3.2 + EQ.phase) * amp - Math.cos(t * Math.PI * 1.6 - EQ.phase * 0.7) * (amp * 0.55);
+        if (x === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = isLounge ? "rgba(252, 211, 77, 0.36)" : "rgba(165, 180, 252, 0.25)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    }
+
+    // Draw spectrum bars
+    for (let i = 0; i < EQ.BAR_COUNT; i++) {
+      const norm = i / (EQ.BAR_COUNT - 1);
+      const val = EQ.bars[i];
+      const h = Math.max(3, val * maxBarH);
+      const x = padX + i * stepW + (stepW - barW) * 0.5;
+      const y = baseLineY - h;
+
+      const grad = ctx.createLinearGradient(0, baseLineY, 0, baseLineY - maxBarH);
+      if (isBoss) {
+        grad.addColorStop(0, "#22d3ee");
+        grad.addColorStop(0.52, "#a855f7");
+        grad.addColorStop(1, "#f43f5e");
+      } else if (isLounge) {
+        grad.addColorStop(0, "#818cf8");
+        grad.addColorStop(0.58, "#c4b5fd");
+        grad.addColorStop(1, "#fde68a");
+      } else if (val > 0.02) {
+        grad.addColorStop(0, "#818cf8");
+        grad.addColorStop(1, EQ.sfxColor);
+      } else {
+        grad.addColorStop(0, "rgba(165, 180, 252, 0.36)");
+        grad.addColorStop(1, "rgba(165, 180, 252, 0.36)");
+      }
+
+      ctx.fillStyle = grad;
+      const r = isBoss ? 2 : Math.min(4, barW * 0.45);
+      ctx.beginPath();
+      if (typeof ctx.roundRect === "function") {
+        ctx.roundRect(x, y, barW, h, [r, r, 1, 1]);
+      } else {
+        ctx.rect(x, y, barW, h);
+      }
+      ctx.fill();
+
+      // Floating cyber peak caps in boss mode (or during strong SFX hits)
+      if ((isBoss || val > 0.08) && EQ.peaks[i] > 0.04) {
+        const py = baseLineY - Math.max(4, EQ.peaks[i] * maxBarH) - 4;
+        ctx.fillStyle = isBoss
+          ? (norm > 0.5 ? "rgba(244, 114, 182, 0.92)" : "rgba(103, 232, 249, 0.92)")
+          : "rgba(253, 230, 138, 0.85)";
+        ctx.fillRect(x, py, barW, 2.5);
+      }
+    }
+
+    // Subtle resting baseline rail
+    ctx.fillStyle = isBoss ? "rgba(34, 211, 238, 0.32)" : "rgba(196, 198, 255, 0.28)";
+    ctx.fillRect(padX, baseLineY + 2, usableW, 1.5);
+
+    ctx.restore();
+    return maxEnergy;
+  }
+
+  let lastEqTs = 0;
+
+  function ensureEqLoop() {
+    if (EQ.rafId) return;
+    lastEqTs = performance.now();
+    const step = (now) => {
+      const dt = Math.min(0.05, Math.max(0.008, (now - lastEqTs) / 1000));
+      lastEqTs = now;
+
+      if (EQ.sfxImpulse > 0) {
+        EQ.sfxImpulse = Math.max(0, EQ.sfxImpulse - dt * 1.45);
+      }
+
+      const maxE = drawEqFrame(dt, false);
+      const keepRunning = (STATE.bgmMode !== "stopped") || (EQ.sfxImpulse > 0.005) || (maxE > 0.005);
+
+      if (keepRunning) {
+        EQ.rafId = requestAnimationFrame(step);
+      } else {
+        // Settle cleanly to resting frame -> 0% CPU when paused!
+        EQ.rafId = null;
+        drawEqFrame(0, true);
+      }
+    };
+    EQ.rafId = requestAnimationFrame(step);
+  }
+
+  function triggerEqSfxImpulse(color) {
+    EQ.sfxImpulse = 0.88;
+    EQ.sfxColor = color || "#fde68a";
+    ensureEqLoop();
+  }
+
+  function syncBgmUi() {
+    elBtnBgmLounge.classList.toggle("active-lounge", STATE.bgmMode === "lounge");
+    elBtnBgmBoss.classList.toggle("active-boss", STATE.bgmMode === "boss");
+    elMixerPanel.classList.toggle("boss-active", STATE.bgmMode === "boss");
+
+    if (STATE.bgmMode === "lounge") {
+      elEqModeLabel.textContent = "LOUNGE · 74 BPM RHODES";
+    } else if (STATE.bgmMode === "boss") {
+      elEqModeLabel.textContent = "BOSS · 134 BPM SYNTHWAVE";
+    } else {
+      elEqModeLabel.textContent = "STANDBY · 0% CPU";
+    }
+  }
+
+  function applyBgmVolume(pct) {
+    const clamped = Math.max(0, Math.min(100, Number(pct) || 0));
+    elBgmVolVal.textContent = `${Math.round(clamped)}%`;
+    // Map 0..100% smoothly into HSR_BGM.setVolume(0..0.64)
+    const engineVol = Number(((clamped / 100) * 0.64).toFixed(3));
+    if (window.HSR_BGM && typeof window.HSR_BGM.setVolume === "function") {
+      window.HSR_BGM.setVolume(engineVol);
+    }
+  }
+
+  function startBgmMode(mode) {
+    if (!window.HSR_BGM) return;
+    window.HSR_BGM.setEnabled(true);
+    applyBgmVolume(elBgmVolSlider.value);
+    window.HSR_BGM.start(mode);
+    if (STATE.voiceDucked) {
+      window.HSR_BGM.setVoiceDuck(true);
+    }
+    STATE.bgmMode = mode;
+    tryAttachBgmAnalyser();
+    syncBgmUi();
+    ensureEqLoop();
+  }
+
+  function stopBgm() {
+    if (window.HSR_BGM) {
+      window.HSR_BGM.stop();
+    }
+    STATE.bgmMode = "stopped";
+    syncBgmUi();
+    // Let equalizer smoothly decay to baseline and auto-stop rAF loop
+    ensureEqLoop();
+  }
+
+  function renderSfxPads() {
+    elSfxGrid.innerHTML = "";
+    const padColors = ["#a5b4fc", "#f472b6", "#67e8f9", "#fcd34d", "#c084fc", "#e879f9", "#38bdf8", "#fb7185"];
+    SFX_PADS.forEach((pad, idx) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "sfx-pad";
+      btn.innerHTML = `<span class="ico">${pad.icon}</span><span>${pad.label}</span>`;
+      btn.addEventListener("click", () => {
+        try {
+          if (window.HSR_SFX && typeof window.HSR_SFX.unlock === "function") {
+            window.HSR_SFX.unlock();
+          }
+          pad.call();
+        } catch (_) {}
+        btn.classList.add("fired");
+        setTimeout(() => btn.classList.remove("fired"), 190);
+        triggerEqSfxImpulse(padColors[idx % padColors.length]);
+      });
+      elSfxGrid.appendChild(btn);
+    });
+  }
+
+  /* ==================== EVENT BINDINGS & INIT ==================== */
+
+  function updateCharCounter() {
+    const len = elTtsInput.value.length;
+    elCharCounter.textContent = `${len} / 100`;
+    if (!STATE.playing && !STATE.loading) {
+      elBubbleText.textContent = elTtsInput.value.trim() || "输入台词并点击「立即合成播放」开始实时试听…";
+    }
+  }
+
+  elTtsInput.addEventListener("input", updateCharCounter);
+  elTtsInput.addEventListener("keydown", (ev) => {
+    if ((ev.ctrlKey || ev.metaKey) && ev.key === "Enter") {
+      ev.preventDefault();
+      speakVoice({ personaId: STATE.selectedPersonaId, text: elTtsInput.value });
+    }
+  });
+
+  elBtnSpeak.addEventListener("click", () => {
+    speakVoice({ personaId: STATE.selectedPersonaId, text: elTtsInput.value });
+  });
+
+  elBtnStop.addEventListener("click", () => {
+    stopVoice("已手动停止播报");
+  });
+
+  document.querySelectorAll(".preset-chip").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const key = btn.dataset.preset;
+      const line = PRESET_LINES[key];
+      if (!line) return;
+      elTtsInput.value = line;
+      updateCharCounter();
+      if (window.HSR_SFX) {
+        try { window.HSR_SFX.cardSelect(); } catch (_) {}
+      }
+      speakVoice({ personaId: STATE.selectedPersonaId, text: line });
+    });
+  });
+
+  elHealthPill.addEventListener("click", () => {
+    refreshTtsHealth();
+  });
+
+  elBtnBgmLounge.addEventListener("click", () => startBgmMode("lounge"));
+  elBtnBgmBoss.addEventListener("click", () => startBgmMode("boss"));
+  elBtnBgmStop.addEventListener("click", () => stopBgm());
+  elBgmVolSlider.addEventListener("input", (ev) => applyBgmVolume(ev.target.value));
+
+  window.addEventListener("pagehide", () => {
+    stopVoice();
+    if (window.HSR_BGM) {
+      try { window.HSR_BGM.stop(); } catch (_) {}
+    }
+  });
+
+  // Responsive HiDPI canvas sizing
+  if (typeof ResizeObserver === "function") {
+    const ro = new ResizeObserver(() => resizeEqCanvas());
+    ro.observe(elEqCanvas);
+  } else {
+    window.addEventListener("resize", resizeEqCanvas);
+  }
+
+  // Bootstrap UI
+  preloadSprites();
+  renderPersonaPills();
+  renderGallery();
+  renderSfxPads();
+  selectPersona("silverwolf", true);
+  updateCharCounter();
+  applyBgmVolume(elBgmVolSlider.value);
+  syncBgmUi();
+  resizeEqCanvas();
+  refreshTtsHealth();
+  scheduleStageBlink();
+  startGalleryIdleBlinks();
+})();
+</script>
+</body>
+</html>
