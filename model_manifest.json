@@ -20,6 +20,46 @@
       "url_template": "https://huggingface.co/{repo}/resolve/main/{path}"
     }
   },
+  "llama_runtime": {
+    "tag": "b13721",
+    "github_base": "https://github.com/ggml-org/llama.cpp/releases/download/b13721",
+    "mirror_prefixes_cn": [
+      "https://ghfast.top/",
+      "https://gh-proxy.com/",
+      ""
+    ],
+    "mirror_prefixes_global": [
+      "",
+      "https://ghfast.top/",
+      "https://gh-proxy.com/"
+    ],
+    "platforms": {
+      "windows_x64": {
+        "label": "Windows x64 通用显卡加速版 (Vulkan · 支持 NVIDIA/AMD/Intel)",
+        "asset": "llama-b13721-bin-win-vulkan-x64.zip",
+        "size_bytes": 46000000,
+        "gpu_offload": true
+      },
+      "windows_arm64": {
+        "label": "Windows ARM64 (Vulkan)",
+        "asset": "llama-b13721-bin-win-vulkan-arm64.zip",
+        "size_bytes": 40000000,
+        "gpu_offload": true
+      },
+      "linux_x64": {
+        "label": "Linux x64 通用显卡加速版 (Vulkan)",
+        "asset": "llama-b13721-bin-ubuntu-vulkan-x64.tar.gz",
+        "size_bytes": 52000000,
+        "gpu_offload": true
+      },
+      "macos_arm64": {
+        "label": "macOS Apple Silicon (Metal GPU)",
+        "asset": "llama-b13721-bin-macos-arm64.tar.gz",
+        "size_bytes": 40000000,
+        "gpu_offload": true
+      }
+    }
+  },
   "quant_tiers": {
     "Q8_0": {
       "id": "Q8_0",

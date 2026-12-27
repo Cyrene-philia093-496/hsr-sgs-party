@@ -4894,15 +4894,22 @@ function renderModelHub() {
       ? `<button class="btn danger" onclick="cancelModelDownload()">⏸ 暂停下载（保留断点）</button>`
       : (llm.ready
           ? `<span style="font-size:13px;font-weight:900;color:#059669;">✓ 本地 AI 引擎运行中（8 个 LoRA 已挂载，随时可开局）</span>`
-          : (llm.files_ready
+          : (llm.files_ready && llm.llama_binary_found
               ? `<button id="btnMhLaunchLlm" class="btn primary" onclick="launchLocalLlmFromHub()">🚀 启动本地 AI 引擎</button>`
-              : `<button id="btnMhDownloadLlm" class="btn primary" onclick="startLlmDownloadFromHub()">⬇ 一键下载 ${esc(MH_STATE.selectedQuant)} 并启动</button>`));
+              : (llm.files_ready && !llm.llama_binary_found
+                  ? `<button id="btnMhDownloadLlm" class="btn primary" onclick="startLlmDownloadFromHub()">⬇ 自动下载推理引擎并启动</button>`
+                  : `<button id="btnMhDownloadLlm" class="btn primary" onclick="startLlmDownloadFromHub()">⬇ 一键下载 ${esc(MH_STATE.selectedQuant)} 并启动</button>`)));
+
+    const rtStatusLine = llm.llama_binary_found
+      ? `<span style="color:#059669;font-weight:800;">✓ 本地推理引擎已就绪（llama.cpp ${esc(llm.llama_runtime_tag || "b13721")}）</span>`
+      : `<span style="color:#4f46e5;font-weight:700;">⬇ 首次下载模型时将自动拉取官方预编译 llama.cpp（${esc(llm.llama_runtime_label || "通用加速版")}，约 ${llm.llama_runtime_size_mb || 45} MB）并解压，全程免手动配置</span>`;
 
     panelHtml = `
       <div class="mh-panel">
         <div class="mh-hw-line ${llm.ready ? "ok" : "warn"}">
           <strong>硬件探测</strong>：${esc(hw.gpu_name || "未知")}${hw.vram_total_mb ? `（${(hw.vram_total_mb / 1024).toFixed(1)} GB 显存）` : ""} · 磁盘剩余 ${hw.disk_free_gb ?? "?"} GB<br/>
-          <span>${esc(hw.recommended_reason || "")}</span>
+          <span>${esc(hw.recommended_reason || "")}</span><br/>
+          ${rtStatusLine}
         </div>
         <div>
           <div class="mh-sec-label">选择量化档位（仅需下载其一 · 均遵循 Qwen3.5 Apache-2.0 协议）</div>

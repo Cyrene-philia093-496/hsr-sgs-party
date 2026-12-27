@@ -1230,8 +1230,16 @@ class ArenaApp:
 
     async def on_startup(self, app: web.Application) -> None:
         self.http_session = aiohttp.ClientSession()
+        if not self.is_llm_effectively_ready():
+            info = self.model_manager.inspect_llm_files()
+            if info.get("files_ready") and info.get("llama_binary_found"):
+                def _auto_boot() -> None:
+                    ok, msg = self.model_manager.launch_local_llama()
+                    print(f"[HSR x SGS AutoBoot] llama-server -> ok={ok} ({msg})", flush=True)
+                threading.Thread(target=_auto_boot, daemon=True).start()
 
     async def on_cleanup(self, app: web.Application) -> None:
+        self.model_manager.stop_local_llama()
         if self.http_session is not None:
             await self.http_session.close()
 

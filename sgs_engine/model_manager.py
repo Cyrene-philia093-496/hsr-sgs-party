@@ -12,19 +12,23 @@ Design principles (Open-Source Release / Scheme A):
 """
 from __future__ import annotations
 
+import atexit
 import hashlib
 import json
 import os
 from pathlib import Path
 import platform
 import shutil
+import stat
 import subprocess
+import tarfile
 import threading
 import time
 from typing import Any, Callable
 import urllib.error
 import urllib.parse
 import urllib.request
+import zipfile
 
 HERO_VOICE_SLOTS: list[dict[str, str]] = [
     {"hero_id": "silverwolf", "name": "银狼"},
@@ -57,6 +61,38 @@ DEFAULT_LLM_MANIFEST: dict[str, Any] = {
             "label": "Hugging Face（海外直连）",
             "repo": "Cyrene-philia093496/hsr-sgs-llm-gguf",
             "url_template": "https://huggingface.co/{repo}/resolve/main/{path}",
+        },
+    },
+    "llama_runtime": {
+        "tag": "b13721",
+        "github_base": "https://github.com/ggml-org/llama.cpp/releases/download/b13721",
+        "mirror_prefixes_cn": ["https://ghfast.top/", "https://gh-proxy.com/", ""],
+        "mirror_prefixes_global": ["", "https://ghfast.top/", "https://gh-proxy.com/"],
+        "platforms": {
+            "windows_x64": {
+                "label": "Windows x64 通用显卡加速版 (Vulkan · 支持 NVIDIA/AMD/Intel)",
+                "asset": "llama-b13721-bin-win-vulkan-x64.zip",
+                "size_bytes": 46000000,
+                "gpu_offload": True,
+            },
+            "windows_arm64": {
+                "label": "Windows ARM64 (Vulkan)",
+                "asset": "llama-b13721-bin-win-vulkan-arm64.zip",
+                "size_bytes": 40000000,
+                "gpu_offload": True,
+            },
+            "linux_x64": {
+                "label": "Linux x64 通用显卡加速版 (Vulkan)",
+                "asset": "llama-b13721-bin-ubuntu-vulkan-x64.tar.gz",
+                "size_bytes": 52000000,
+                "gpu_offload": True,
+            },
+            "macos_arm64": {
+                "label": "macOS Apple Silicon (Metal GPU)",
+                "asset": "llama-b13721-bin-macos-arm64.tar.gz",
+                "size_bytes": 40000000,
+                "gpu_offload": True,
+            },
         },
     },
     "quant_tiers": {
@@ -187,6 +223,109 @@ class ModelManager:
 
         self.config = self._load_config(initial_tts_url=initial_tts_url)
         self.manifest = self._load_manifest()
+        atexit.register(self.stop_local_llama)
+
+    def stop_local_llama(self) -> None:
+        proc = self._llama_proc
+        if proc is not None and proc.poll() is None:
+            try:
+                proc.terminate()
+                proc.wait(timeout=4)
+            except Exception:
+                try:
+                    proc.kill()
+                except Exception:
+                    pass
+        self._llama_proc = None
+
+    def detect_llama_runtime_spec(self) -> dict[str, Any] | None:
+        rt = self.manifest.get("llama_runtime") or DEFAULT_LLM_MANIFEST.get("llama_runtime", {})
+        plats = rt.get("platforms", {})
+        sys_name = platform.system().lower()
+        arch = platform.machine().lower()
+        is_arm = ("arm" in arch) or ("aarch64" in arch)
+        if sys_name == "windows":
+            key = "windows_arm64" if is_arm else "windows_x64"
+        elif sys_name == "darwin":
+            key = "macos_arm64"
+        else:
+            key = "linux_x64"
+        spec = plats.get(key)
+        if not spec:
+            return None
+        return {
+            "platform_key": key,
+            "tag": rt.get("tag", "b13721"),
+            "github_base": rt.get("github_base", "https://github.com/ggml-org/llama.cpp/releases/download/b13721").rstrip("/"),
+            "mirror_prefixes_cn": list(rt.get("mirror_prefixes_cn") or ["https://ghfast.top/", "https://gh-proxy.com/", ""]),
+            "mirror_prefixes_global": list(rt.get("mirror_prefixes_global") or ["", "https://ghfast.top/", "https://gh-proxy.com/"]),
+            **spec,
+        }
+
+    def _extract_llama_archive(self, archive_path: Path, bin_dir: Path) -> Path:
+        """Safely extract official llama.cpp release archive (.zip / .tar.gz) flat into `models/bin/`."""
+        bin_dir.mkdir(parents=True, exist_ok=True)
+        exe_name = "llama-server.exe" if platform.system() == "Windows" else "llama-server"
+        tmp_extract = bin_dir.parent / f".extract_llama_{int(time.time())}"
+        if tmp_extract.exists():
+            shutil.rmtree(tmp_extract, ignore_errors=True)
+        tmp_extract.mkdir(parents=True, exist_ok=True)
+        try:
+            name_low = archive_path.name.lower()
+            if name_low.endswith(".zip"):
+                with zipfile.ZipFile(archive_path, "r") as zf:
+                    for info in zf.infolist():
+                        if info.is_dir():
+                            continue
+                        rel = Path(info.filename)
+                        if rel.is_absolute() or ".." in rel.parts:
+                            continue
+                        target = (tmp_extract / rel).resolve()
+                        if not str(target).startswith(str(tmp_extract.resolve())):
+                            continue
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        with zf.open(info, "r") as src_f, open(target, "wb") as dst_f:
+                            shutil.copyfileobj(src_f, dst_f)
+            elif name_low.endswith((".tar.gz", ".tgz")):
+                with tarfile.open(archive_path, "r:gz") as tf:
+                    for member in tf.getmembers():
+                        if not member.isfile():
+                            continue
+                        rel = Path(member.name)
+                        if rel.is_absolute() or ".." in rel.parts:
+                            continue
+                        target = (tmp_extract / rel).resolve()
+                        if not str(target).startswith(str(tmp_extract.resolve())):
+                            continue
+                        target.parent.mkdir(parents=True, exist_ok=True)
+                        src_f = tf.extractfile(member)
+                        if src_f is not None:
+                            with src_f, open(target, "wb") as dst_f:
+                                shutil.copyfileobj(src_f, dst_f)
+            else:
+                raise ValueError(f"不支持的压缩包格式：{archive_path.name}")
+
+            # Locate the directory inside tmp_extract that contains llama-server[.exe] and copy all sibling binaries/libs
+            found_exe = next((p for p in tmp_extract.rglob(exe_name) if p.is_file()), None)
+            if found_exe is None:
+                raise RuntimeError(f"压缩包内未找到 {exe_name}")
+            src_bin_dir = found_exe.parent
+            for item in src_bin_dir.iterdir():
+                if item.is_file():
+                    dst_item = bin_dir / item.name
+                    shutil.copy2(item, dst_item)
+                    if platform.system() != "Windows" and (item.name == exe_name or ".so" in item.name or item.suffix == ".dylib"):
+                        try:
+                            dst_item.chmod(dst_item.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
+                        except Exception:
+                            pass
+            final_exe = bin_dir / exe_name
+            if not final_exe.exists():
+                raise RuntimeError(f"解压后未找到 {final_exe}")
+            return final_exe
+        finally:
+            shutil.rmtree(tmp_extract, ignore_errors=True)
+            archive_path.unlink(missing_ok=True)
 
     def _load_config(self, initial_tts_url: str = "") -> dict[str, Any]:
         default_cfg: dict[str, Any] = {
@@ -367,6 +506,7 @@ class ModelManager:
             repo_configured = True
 
         llama_bin = self.find_llama_server_binary()
+        rt_spec = self.detect_llama_runtime_spec()
         all_loras_present = len(missing_loras) == 0 and len(lora_list) > 0
         files_ready = bool(available_quants) and all_loras_present
         return {
@@ -379,6 +519,9 @@ class ModelManager:
             "files_ready": files_ready,
             "llama_binary_found": llama_bin is not None,
             "llama_binary_path": str(llama_bin) if llama_bin else "",
+            "llama_runtime_tag": rt_spec["tag"] if rt_spec else "",
+            "llama_runtime_label": rt_spec["label"] if rt_spec else "",
+            "llama_runtime_size_mb": round(int(rt_spec.get("size_bytes", 0)) / (1024 * 1024)) if rt_spec else 0,
             "mirrors": {
                 k: {
                     "label": v.get("label", k),
@@ -586,6 +729,28 @@ class ModelManager:
             )
 
         plan: list[dict[str, Any]] = []
+        # Auto-prepend official llama.cpp prebuilt binary archive if llama-server is not installed yet!
+        if self.find_llama_server_binary() is None:
+            rt_spec = self.detect_llama_runtime_spec()
+            if rt_spec is not None:
+                raw_url = f"{rt_spec['github_base']}/{rt_spec['asset']}"
+                prefixes = rt_spec["mirror_prefixes_global"] if mirror == "huggingface" else rt_spec["mirror_prefixes_cn"]
+                rt_urls: list[tuple[str, str]] = []
+                for pref in prefixes:
+                    if pref:
+                        label = f"github_mirror({urllib.parse.urlparse(pref).netloc})"
+                        rt_urls.append((label, f"{pref.rstrip('/')}/{raw_url}"))
+                    else:
+                        rt_urls.append(("github_official", raw_url))
+                plan.append({
+                    "name": rt_spec["asset"],
+                    "dest": self.models_dir / "bin" / rt_spec["asset"],
+                    "size_bytes": int(rt_spec.get("size_bytes", 0)),
+                    "sha256": "",
+                    "urls": rt_urls,
+                    "extract_to_bin": True,
+                })
+
         for item in entries:
             dest = self.models_dir / item["local_rel"]
             urls = []
@@ -777,6 +942,9 @@ class ModelManager:
                                 raise ValueError(f"{item['name']} SHA-256 校验失败，已清理损坏缓存")
                         os.replace(part_path, dest)
                         completed_bytes += dest.stat().st_size
+                        if item.get("extract_to_bin"):
+                            self._set_dl(status="verifying", message=f"正在解压本地推理引擎 {item['name']} ...")
+                            self._extract_llama_archive(dest, self.models_dir / "bin")
                         self._update_progress(idx + 1, len(plan), item["name"], completed_bytes, t_start, f"完成 {item['name']}")
                         downloaded_ok = True
                         break
@@ -860,48 +1028,70 @@ class ModelManager:
 
         bin_fp = self.find_llama_server_binary()
         if bin_fp is None:
-            return False, "未检测到 llama-server 可执行文件，请将其放入 models/bin/ 目录或使用绿色一键包启动"
+            return False, "未检测到 llama-server 推理引擎，请点击「一键下载」自动拉取预编译推理引擎"
 
         parsed = urllib.parse.urlparse(self.llama_url)
         host = parsed.hostname or "127.0.0.1"
         port = parsed.port or 8890
-        hw = self.detect_hardware()
-        ngl = "99" if hw.get("cuda_available") else "0"
+        is_cpu_only_bin = ("-cpu-" in str(bin_fp).lower())
+        ngl_attempts = ["0"] if is_cpu_only_bin else ["99", "0"]
 
-        cmd = [
-            str(bin_fp),
-            "-m", str(base_fp),
-            "--host", host,
-            "--port", str(port),
-            "-ngl", ngl,
-            "-np", "1",
-            "-c", "4096",
-            "-ctk", "q8_0",
-            "-ctv", "q8_0",
-            "--flash-attn", "on",
-            "--no-warmup",
-            "--lora-init-without-apply",
-        ]
-        if lora_paths:
-            cmd.extend(["--lora", ",".join(lora_paths)])
+        env = os.environ.copy()
+        if platform.system() == "Linux":
+            cur_ld = env.get("LD_LIBRARY_PATH", "")
+            env["LD_LIBRARY_PATH"] = f"{bin_fp.parent}:{cur_ld}" if cur_ld else str(bin_fp.parent)
+        elif platform.system() == "Darwin":
+            cur_dyld = env.get("DYLD_LIBRARY_PATH", "")
+            env["DYLD_LIBRARY_PATH"] = f"{bin_fp.parent}:{cur_dyld}" if cur_dyld else str(bin_fp.parent)
 
         log_fp = self.user_data_dir / "llama_server.log"
-        try:
-            with open(log_fp, "ab") as lf:
-                self._llama_proc = subprocess.Popen(cmd, stdout=lf, stderr=subprocess.STDOUT)
-        except Exception as e:
-            return False, f"启动 llama-server 失败：{e}"
+        popen_kwargs: dict[str, Any] = {"cwd": str(bin_fp.parent), "env": env}
+        if platform.system() == "Windows":
+            popen_kwargs["creationflags"] = getattr(subprocess, "CREATE_NO_WINDOW", 0x08000000)
 
-        for _ in range(45):
-            if self.probe_llama_health(timeout=1.0):
-                label = f"ib_s258-{q} (纯本地·2B+8LoRA)"
-                if self.on_llm_attached:
-                    self.on_llm_attached(self.llama_url, label)
-                return True, f"本地 llama-server（{q}）启动成功"
-            if self._llama_proc.poll() is not None:
-                return False, f"llama-server 提前退出（退出码 {self._llama_proc.returncode}），请查看 {log_fp.name}"
-            time.sleep(1.0)
-        return False, "等待 llama-server 就绪超时（45s），请查看日志"
+        last_err = ""
+        for ngl in ngl_attempts:
+            self.stop_local_llama()
+            cmd = [
+                str(bin_fp),
+                "-m", str(base_fp),
+                "--host", host,
+                "--port", str(port),
+                "-ngl", ngl,
+                "-np", "1",
+                "-c", "4096",
+                "-ctk", "q8_0",
+                "-ctv", "q8_0",
+                "--flash-attn", "on",
+                "--no-warmup",
+                "--lora-init-without-apply",
+            ]
+            if lora_paths:
+                cmd.extend(["--lora", ",".join(lora_paths)])
+            try:
+                with open(log_fp, "ab") as lf:
+                    lf.write(f"\n=== Launching llama-server (ngl={ngl}) ===\n".encode("utf-8"))
+                    self._llama_proc = subprocess.Popen(cmd, stdout=lf, stderr=subprocess.STDOUT, **popen_kwargs)
+            except Exception as e:
+                last_err = f"启动 llama-server 失败：{e}"
+                continue
+
+            exited_early = False
+            for _ in range(45):
+                if self.probe_llama_health(timeout=1.0):
+                    mode_tag = "GPU加速" if ngl != "0" else "CPU兼容"
+                    label = f"ib_s258-{q} (纯本地·2B+8LoRA·{mode_tag})"
+                    if self.on_llm_attached:
+                        self.on_llm_attached(self.llama_url, label)
+                    return True, f"本地 llama-server（{q} · {mode_tag}）启动成功"
+                if self._llama_proc.poll() is not None:
+                    last_err = f"llama-server (ngl={ngl}) 提前退出（退出码 {self._llama_proc.returncode}），请查看 {log_fp.name}"
+                    exited_early = True
+                    break
+                time.sleep(1.0)
+            if not exited_early:
+                return False, "等待 llama-server 就绪超时（45s），请查看日志"
+        return False, (last_err or "启动本地 llama-server 失败")
 
     # ------------------------------------------------------------------
     # Scheme A TTS Settings Actions
